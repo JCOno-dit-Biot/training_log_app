@@ -7,6 +7,7 @@ import { SportDistributionDonut } from "@/features/analytics/ui/charts/Distribut
 import { WeeklyMileageStackedArea } from "@/features/analytics/ui/charts/WeeklyMileageStackedArea";
 import { LocationBubbleClusterMap } from "@/features/analytics/ui/maps/LocationBubbleClusterMap";
 import { InlineTrend, StatCard } from "@/features/analytics/ui/StatCard";
+import { DogMetricsTable } from "@/features/analytics/ui/tables/DogMetricsTable";
 import { computeMetricTrend } from "@/features/analytics/utils/computeMetricTrend";
 import { DateRangeProvider } from "@/features/dateRangeFilter/model/DateRangeProvider";
 import { useDateRange } from "@/features/dateRangeFilter/model/useDateRange";
@@ -37,6 +38,9 @@ function AnalyticsPageInner() {
     );
 
     const { data: prevSummary, isLoading: isPrevSummaryLoading } = useWeeklySummary(comparisonRange);
+
+    console.log(weeklyMileage)
+    console.log(Summary)
 
     const distanceTrend = useMemo(
         () => computeMetricTrend(Summary?.total_distance_km, prevSummary?.total_distance_km),
@@ -105,7 +109,18 @@ function AnalyticsPageInner() {
                             </div>
                         </CardContent>
                     </Card>
-                    <div className="lg:col-span-2">
+                    {/* Sport distribution takes 1/3 */}
+                    <Card className="lg:col-span-1 flex flex-col">
+                        <CardHeader className="pb-0">
+                            <CardTitle className="text-base">Sport distribution</CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex-1">
+                            <div className="h-full">
+                                <SportDistributionDonut data={sportDistribution} loading={sportLoading} />
+                            </div>
+                        </CardContent>
+                    </Card>
+                    <div className="lg:col-span-1">
                         {isMapLoading ? (
                             <Skeleton className="h-full w-full rounded-md border" />
                             // <div className="h-[360px] rounded-md border bg-neutral-50" />
@@ -116,16 +131,21 @@ function AnalyticsPageInner() {
                         )}
                     </div>
                 </div>
+                {/* row 2 */}
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:auto-rows-fr lg:flex-1">
-                    {/* Sport distribution takes 1/3 */}
-                    <Card className="lg:col-span-1 flex flex-col">
+                    <Card className="lg:col-span-1 gap-2">
                         <CardHeader className="pb-0">
-                            <CardTitle className="text-base">Sport distribution</CardTitle>
+                            <CardTitle className="text-base">Dog statistics</CardTitle>
                         </CardHeader>
-                        <CardContent className="flex-1">
-                            <div className="h-full">
-                                <SportDistributionDonut data={sportDistribution} loading={sportLoading} />
-                            </div>
+                        <CardContent >
+                            <DogMetricsTable
+                                dogs={Summary?.per_dog}
+                                onRowClick={(dog) => {
+                                    console.log("Selected dog:", dog);
+                                    // navigate(`/analytics/dogs/${dog.dog_id}`)
+                                    // OR setSelectedDog(dog)
+                                }}
+                            />
                         </CardContent>
                     </Card>
                     {/* Weekly mileage chart takes 2/3 */}
@@ -139,6 +159,7 @@ function AnalyticsPageInner() {
                             </div>
                         </CardContent>
                     </Card>
+
                 </div>
             </div>
         </div>
