@@ -13,8 +13,8 @@ import type {
 } from '@/shared/types/DateRangeParams';
 
 
-export async function fetchSummary(params: DateRangeParams) {
-    const res = await axios.get<summaryRow[]>('/analytics/summary', {
+export async function fetchSummary(params: DateRangeParams): Promise<summaryRow> {
+    const res = await axios.get<summaryRow>('/analytics/summary', {
         params: {
             start_date: params.startDate,
             end_date: params.endDate,
