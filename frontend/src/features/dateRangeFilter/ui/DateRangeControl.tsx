@@ -14,6 +14,7 @@ import { getPresetRange } from '../model/DateRangeContext';
 import { useDateRange } from '../model/useDateRange';
 
 const PRESETS: Array<{ key: PresetKey; label: string }> = [
+    { key: 'last7d', label: 'Last 7 days' },
     { key: 'last4w', label: 'Last 4 weeks' },
     { key: 'last12w', label: 'Last 12 weeks' },
     { key: 'ytd', label: 'YTD' },

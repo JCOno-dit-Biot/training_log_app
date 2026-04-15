@@ -13,12 +13,12 @@ import { DateRangeProvider } from "@/features/dateRangeFilter/model/DateRangePro
 import { useDateRange } from "@/features/dateRangeFilter/model/useDateRange";
 import { getComparisonRange } from "@/features/dateRangeFilter/utils/getComparisonRange";
 import { useDogs } from "@/features/dogs/model/useDogs";
-import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
 import { Skeleton } from "@/shared/ui/skeleton";
 
 export default function AnalyticsPage() {
     return (
-        <DateRangeProvider defaultPreset="ytd">
+        <DateRangeProvider defaultPreset="last7d">
             <AnalyticsPageInner />
         </DateRangeProvider>
     );
@@ -133,10 +133,13 @@ function AnalyticsPageInner() {
                 </div>
                 {/* row 2 */}
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:auto-rows-fr lg:flex-1">
-                    <Card className="lg:col-span-1 gap-2">
+                    <Card className="lg:col-span-1 gap-0">
                         <CardHeader className="pb-0">
                             <CardTitle className="text-base">Dog statistics</CardTitle>
                         </CardHeader>
+                        <CardDescription className='px-6'>
+                            Click on dog for detailed analysis
+                        </CardDescription>
                         <CardContent >
                             <DogMetricsTable
                                 dogs={Summary?.per_dog}
