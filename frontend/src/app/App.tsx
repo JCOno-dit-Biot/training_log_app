@@ -7,6 +7,7 @@ import MyKennelPage from '@pages/MyKennelPage';
 // import RegisterPage from './pages/RegisterPage' the registration is disabled for now
 import { RequireAuth } from '@/app/auth/require-auth';
 import AnalyticsPage from '@/pages/AnalyticsPage';
+import DogAnalyticsPage from '@/pages/DogAnalyticsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import WeightsPage from '@/pages/WeightPage';
 
@@ -50,6 +51,7 @@ export default function App() {
               </Layout>} />
               <Route path="analytics" element={<Layout><AnalyticsPage />
               </Layout>} />
+              <Route path="/analytics/dogs/:dogId" element={<Layout><DogAnalyticsPage /></Layout>} />
               <Route path="/settings" element={<Layout><SettingsPage />
               </Layout>} />
             </Route>
