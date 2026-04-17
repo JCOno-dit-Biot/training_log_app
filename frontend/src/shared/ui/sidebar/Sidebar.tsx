@@ -1,14 +1,18 @@
 import { useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
+import { ChartNoAxesCombined, Settings } from 'lucide-react';
 
 import { useAuth } from '@/app/auth/auth-context';
 import { NAV_TABS } from "@/app/nav/tabs";
+import { useDogs } from '@/features/dogs/model/useDogs';
 
 import { Button } from '../button';
 import SidebarItem from '../sidebar/SidebarItem';
+import { AnalyticsSidebarGroup } from '../sidebar/SidebarItem';
 
 
 export default function Sidebar() {
+  const { list: dogs } = useDogs()
   const navigate = useNavigate();
 
   const { logout } = useAuth();
@@ -29,6 +33,8 @@ export default function Sidebar() {
         {NAV_TABS.map((tab) => (
           <SidebarItem key={tab.path} to={tab.path} label={tab.label} icon={<tab.Icon />} />
         ))}
+        <AnalyticsSidebarGroup dogs={dogs} icon={<ChartNoAxesCombined />} />
+        <SidebarItem to="/settings" label="Settings" icon={<Settings />} />
       </nav>
 
       <Button
