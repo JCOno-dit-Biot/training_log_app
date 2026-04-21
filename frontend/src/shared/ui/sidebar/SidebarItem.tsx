@@ -102,7 +102,7 @@ export function AnalyticsSidebarGroup({ dogs, icon }: AnalyticsSidebarGroupProps
                   <Link to={to} className="flex items-center w-full">
                     {active && (
                       <span
-                        className="absolute left-0 top-0 bottom-0 w-1 rounded-l"
+                        className="absolute left-0 top-0 bottom-0 w-1.5 rounded-l"
                         style={{ backgroundColor: dogColor }}
                       />
                     )}
