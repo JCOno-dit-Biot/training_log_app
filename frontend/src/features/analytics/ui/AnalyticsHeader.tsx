@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 
 import type { DateRange } from "@/features/dateRangeFilter/model/DateRangeContext";
 import { useDateRange } from "@/features/dateRangeFilter/model/useDateRange";
@@ -8,13 +9,20 @@ function formatRangeLabel(range: DateRange) {
   return `${range.startDate} → ${range.endDate}`;
 }
 
+type AnalyticsCrumb = {
+  label: string;
+  to?: string;
+};
+
+type AnalyticsHeaderProps = {
+  crumbs: AnalyticsCrumb[];
+  scopeLabel?: string;
+};
+
 export function AnalyticsHeader({
   crumbs,
   scopeLabel,
-}: {
-  crumbs: Array<{ label: string; to?: string }>;
-  scopeLabel?: string;
-}) {
+}: AnalyticsHeaderProps) {
   const { range } = useDateRange();
 
   return (
@@ -29,9 +37,12 @@ export function AnalyticsHeader({
                 <div key={`${c.label}-${i}`} className="flex items-center gap-2">
                   {i > 0 && <span className="opacity-60">/</span>}
                   {c.to && !isLast ? (
-                    <a href={c.to} className="hover:text-foreground transition-colors">
+                    <Link
+                      to={c.to}
+                      className="transition-colors hover:text-foreground"
+                    >
                       {c.label}
-                    </a>
+                    </Link>
                   ) : (
                     <span className={isLast ? 'text-foreground font-semibold' : ''}>
                       {c.label}

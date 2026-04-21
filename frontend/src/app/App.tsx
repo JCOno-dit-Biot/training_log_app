@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Outlet, Route, Routes } from 'react-router-dom';
 
 import Layout from '@shared/ui/layout';
 import ActivityFeed from '@pages/ActivityFeed';
@@ -49,15 +49,23 @@ export default function App() {
               />
               <Route path="/weight" element={<Layout><WeightsPage />
               </Layout>} />
-              <Route path="analytics" element={<Layout><AnalyticsPage />
-              </Layout>} />
-              <Route path="/analytics/dogs/:dogId" element={<Layout><DogAnalyticsPage /></Layout>} />
+              <Route
+                path="analytics"
+                element={
+                  <Layout>
+                    <Outlet />
+                  </Layout>
+                }
+              >
+                <Route index element={<AnalyticsPage />} />
+                <Route path="dogs/:dogName" element={<DogAnalyticsPage />} />
+              </Route>
               <Route path="/settings" element={<Layout><SettingsPage />
               </Layout>} />
             </Route>
           </Routes>
         </AuthProvider>
       </ReactQueryProvider>
-    </div>
+    </div >
   );
 }

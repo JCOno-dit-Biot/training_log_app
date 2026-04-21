@@ -61,7 +61,7 @@ function AnalyticsPageInner() {
 
     return (
         <div className="min-h-screen flex flex-col gap-4 py-6 sm:px-6">
-            <AnalyticsHeader crumbs={[{ label: 'Analytics', to: '/analytics' }]} scopeLabel="Kennel" />
+            <AnalyticsHeader crumbs={[{ label: "Analytics" }]} scopeLabel="Kennel" />
             <div className="flex-1 flex flex-col gap-4">
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:auto-rows-fr lg:flex-1">
                     <Card className="lg:col-span-1 flex flex-col">
