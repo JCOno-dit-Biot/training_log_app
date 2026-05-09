@@ -10,7 +10,7 @@ export function DogMetricsTable({ dogs, onRowClick }: DogTableProps) {
         <div className="w-full overflow-auto">
             <table className="w-full text-sm">
                 <thead className="text-muted-foreground">
-                    <tr className="border-b">
+                    <tr className="border-b border-neutral-900">
                         <th className="text-left py-2 px-3">Dog</th>
                         <th className="text-right py-2 px-3">Distance</th>
                         <th className="text-right py-2 px-2">Avg Rating</th>
