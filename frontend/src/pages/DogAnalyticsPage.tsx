@@ -1,11 +1,9 @@
-import { useMemo } from "react";
 import { useParams } from "react-router-dom";
 
-import { useWeeklyMileage, useWeeklySummary } from "@/features/analytics/model";
 import { AnalyticsHeader } from "@/features/analytics/ui/AnalyticsHeader";
+import DogTrainingLoadTab from "@/features/analytics/ui/tabs/DogTrainingLoadTab";
 import { DateRangeProvider } from "@/features/dateRangeFilter/model/DateRangeProvider";
 import { useDateRange } from "@/features/dateRangeFilter/model/useDateRange";
-import { getComparisonRange } from "@/features/dateRangeFilter/utils/getComparisonRange";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs"
 
 export default function DogAnalyticsPage() {
@@ -32,16 +30,6 @@ function DogAnalyticsPageInner() {
 
     const crumbsLabel = capitalizeFirstLetter(dogName)
 
-    const { data: Summary, isLoading: isSummaryLoading } = useWeeklySummary(queryParams);
-    const { data: weeklyMileage, isLoading: isMileageLoading } = useWeeklyMileage(queryParams);
-
-    const comparisonRange = useMemo(
-        () => getComparisonRange(queryParams, preset),
-        [queryParams.startDate, queryParams.endDate, preset]
-    );
-
-    const { data: prevSummary, isLoading: isPrevSummaryLoading } = useWeeklySummary(comparisonRange);
-
     return (
         <div className="space-y-6 p-6 bg-neutral-25">
             <AnalyticsHeader
@@ -58,11 +46,13 @@ function DogAnalyticsPageInner() {
                     <TabsTrigger className={`${activeSecondary}`} value="location">Location</TabsTrigger>
                     <TabsTrigger className={`${activeSecondary}`} value="heat">Heat</TabsTrigger>
                 </TabsList>
-            </Tabs>
 
-            <TabsContent value="locations" className="pt-4">
-                <DogTrainingLoadTab />
-            </TabsContent>
+
+                <TabsContent value="training-load" className="pt-4">
+                    <DogTrainingLoadTab dogName={dogName.toLocaleLowerCase()} />
+                </TabsContent>
+
+            </Tabs>
 
         </div>
     );
