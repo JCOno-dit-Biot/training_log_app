@@ -1,7 +1,7 @@
 from typing import List, Optional
 from datetime import datetime, timedelta, timezone
 from psycopg2.extras import RealDictCursor
-from src.models.analytics import WeeklyStats, AnalyticSummary, DogCalendarDay, LocationHeatPoint, SportCount, WeeklyDogDistance
+from src.models.analytics import WeeklyStats, AnalyticSummary, DogCalendarDay, LocationHeatPoint, SportCount, WeeklyDogDistance, SportStats
 from src.models import Filter
 from src.parsers.analytic_parser import parse_weekly_stats, parse_dog_calendar, parse_summary_from_rows
 from src.utils.db import build_time_window_clause
@@ -258,3 +258,35 @@ class analytics_repository():
             rows = cur.fetchall()
 
         return [SportCount(**row) for row in rows]
+    
+    def get_sport_stats(self, filters: Filter, kennel_id: int):
+
+        where_clause, values = build_time_window_clause(filters, "a", "timestamp")
+
+        with self._connection.cursor(cursor_factory= RealDictCursor) as cur:
+
+            query = f"""
+                    SELECT 
+                        ad.dog_id,
+                        s.id AS sport_id,
+                        s.name AS sport_name,
+                        s.type AS sport_type,
+                        s.display_mode as display_mode,
+                        SUM(NULLIF(a.distance, 'NaN'::float8)) AS total_distance,
+                        AVG(NULLIF(ad.rating,'NaN'::float8)) AS avg_rating,
+                            AVG(NULLIF(a.speed,'NaN'::float8)) AS avg_speed,
+                        COUNT(*) AS activity_count
+                    FROM activities a
+                    JOIN sports s on a.sport_id = s.id
+                    JOIN activity_dogs ad ON ad.activity_id = a.id
+                    JOIN dogs d ON d.id = ad.dog_id
+                    WHERE kennel_id = %s
+                    AND {where_clause}
+                    GROUP BY ad.dog_id, s.id, s.name, s.type
+                    ORDER BY ad.dog_id, s.name;
+                    """
+            values.insert(0, kennel_id)
+            cur.execute(query, values)
+            rows = cur.fetchall()
+
+        return [SportStats(**row) for row in rows]
