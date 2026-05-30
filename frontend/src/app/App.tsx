@@ -58,7 +58,7 @@ export default function App() {
                 }
               >
                 <Route index element={<AnalyticsPage />} />
-                <Route path="dogs/:dogName" element={<DogAnalyticsPage />} />
+                <Route path="dogs/:dogId" element={<DogAnalyticsPage />} />
               </Route>
               <Route path="/settings" element={<Layout><SettingsPage />
               </Layout>} />

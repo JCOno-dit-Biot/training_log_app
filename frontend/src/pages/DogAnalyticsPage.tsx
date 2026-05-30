@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { AnalyticsHeader } from "@/features/analytics/ui/AnalyticsHeader";
 import DogTrainingLoadTab from "@/features/analytics/ui/tabs/DogTrainingLoadTab";
 import { DateRangeProvider } from "@/features/dateRangeFilter/model/DateRangeProvider";
-import { useDateRange } from "@/features/dateRangeFilter/model/useDateRange";
+import { useDogs } from "@/features/dogs/model/useDogs";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs"
 
 export default function DogAnalyticsPage() {
@@ -21,14 +21,17 @@ function capitalizeFirstLetter(str: string | undefined) {
 }
 
 function DogAnalyticsPageInner() {
-    const { queryParams, preset } = useDateRange();
 
     const activeSecondary =
         "data-[state=active]:bg-secondary data-[state=active]:text-secondary-foreground data-[state=active]:shadow-none"
 
-    const { dogName } = useParams<{ dogName: string }>();
+    const { dogId } = useParams<{ dogId: string }>();
 
-    const crumbsLabel = capitalizeFirstLetter(dogName)
+    const { byId: dogs } = useDogs()
+
+    const dog = dogs.get(Number(dogId))
+
+    const crumbsLabel = dog?.name ?? "Dog";
 
     return (
         <div className="space-y-6 p-6 bg-neutral-25">
@@ -49,7 +52,7 @@ function DogAnalyticsPageInner() {
 
 
                 <TabsContent value="training-load" className="pt-4">
-                    <DogTrainingLoadTab dogName={dogName.toLocaleLowerCase()} />
+                    <DogTrainingLoadTab dogId={Number(dogId)} />
                 </TabsContent>
 
             </Tabs>

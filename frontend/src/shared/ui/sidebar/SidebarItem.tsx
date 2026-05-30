@@ -89,7 +89,7 @@ export function AnalyticsSidebarGroup({ dogs, icon }: AnalyticsSidebarGroupProps
 
             {/* Dogs */}
             {dogs.map((dog) => {
-              const to = `/analytics/dogs/${dog.name.toLowerCase()}`;
+              const to = `/analytics/dogs/${dog.id}`;
               const active = location.pathname === to;
               const dogColor = dog.color ? dog.color : "#f5f2ea"
               return (
