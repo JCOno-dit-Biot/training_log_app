@@ -38,3 +38,16 @@ export interface SportDistributionRow {
     sport_type: SportType;      // dryland or on-snow
     activity_count: number;
 }
+
+export interface SportStatRow {
+    dog_id: Number;
+    sport_name: string;
+    sport_id: Number;
+    sport_type: string;
+    display_mode: string;
+    total_distance?: Number;
+    avg_rating?: Number;
+    avg_speed?: Number;
+    avg_pace?: string;
+    activity_count: Number;
+}
