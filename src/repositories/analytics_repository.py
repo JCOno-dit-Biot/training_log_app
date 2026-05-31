@@ -259,7 +259,7 @@ class analytics_repository():
 
         return [SportCount(**row) for row in rows]
     
-    def get_sport_stats(self, filters: Filter, kennel_id: int):
+    def get_sport_stats(self, filters: Filter, kennel_id: int, dog_id: int):
 
         where_clause, values = build_time_window_clause(filters, "a", "timestamp")
 
@@ -281,10 +281,12 @@ class analytics_repository():
                     JOIN activity_dogs ad ON ad.activity_id = a.id
                     JOIN dogs d ON d.id = ad.dog_id
                     WHERE kennel_id = %s
+                    AND dog_id = %s
                     AND {where_clause}
                     GROUP BY ad.dog_id, s.id, s.name, s.type
                     ORDER BY ad.dog_id, s.name;
                     """
+            values.insert(0, dog_id)
             values.insert(0, kennel_id)
             cur.execute(query, values)
             rows = cur.fetchall()

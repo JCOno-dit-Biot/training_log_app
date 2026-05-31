@@ -60,14 +60,15 @@ class AnalyticsController:
         kennel_id = request.state.kennel_id
         return self.repo.get_sport_counts(filters, kennel_id)
     
-    @router.get("/activities/sport-stats", response_model=list[SportStats])
+    @router.get("/activities/dogs/{dog_id}/sport-stats", response_model=list[SportStats])
     def sport_stats(
         self,
-        request: Request,       
+        request: Request,  
+        dog_id: int,     
         filters: Filter = Depends()
     ):
         kennel_id = request.state.kennel_id
-        return self.repo.get_sport_stats(filters, kennel_id)
+        return self.repo.get_sport_stats(filters, kennel_id, dog_id)
     
 
     @router.get("/activities/weekly-distance", response_model=list[WeeklyDogDistance])
