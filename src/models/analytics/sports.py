@@ -27,9 +27,6 @@ class SportStats(BaseModel):
 
     @model_validator(mode="after")
     def calculate_pace_if_pace_mode(self):
-        if self.avg_speed is None:
-            raise ValueError(f"Cannot calculate average pace if speed is not provided")
-        
         # calculate pace from speed if not provided
         if self.avg_speed and self.display_mode == 'pace':
             self.avg_pace = ch.calculate_pace_from_speed(self.avg_speed)
