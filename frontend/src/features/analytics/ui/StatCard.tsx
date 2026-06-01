@@ -82,7 +82,7 @@ export function StatCard({
     return (
         <div
             className={cn(
-                'rounded-md border border-neutral-500',
+                'bg-card rounded-md border border-neutral-500',
                 compact ? 'p-3' : 'p-4'
             )}
         >
