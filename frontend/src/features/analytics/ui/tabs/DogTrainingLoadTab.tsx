@@ -1,15 +1,18 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { useWeeklyMileage, useWeeklySummary } from "@/features/analytics/model";
 import { StatCard } from "@/features/analytics/ui/StatCard";
 import { useDateRange } from "@/features/dateRangeFilter/model/useDateRange";
 import { getComparisonRange } from "@/features/dateRangeFilter/utils/getComparisonRange";
 
+import { useDogSportStats } from "../../model/dogs/useDogSportStats";
+import { DogSportStatsTable } from "../tables/DogSportStatsTable";
 export default function DogTrainingLoadTab({
     dogId
 }:
-    { dogId: Number }
+    { dogId: number }
 ) {
+    const [selectedSportId, setSelectedSportId] = useState<number | null>(null);
 
     const { queryParams, preset } = useDateRange();
 
@@ -23,46 +26,73 @@ export default function DogTrainingLoadTab({
 
     const { data: prevSummary, isLoading: isPrevSummaryLoading } = useWeeklySummary(comparisonRange);
 
-    console.log(Summary?.per_dog?.filter((dog) => dog.dog_id == dogId))
-    return (
-        <div className='grid w-full grid-cols-4 gap-3'>
-            <StatCard
-                title="Distance (km)"
-                value={<div className="inline-flex items-baseline gap-2">
-                    <span>{Summary?.per_dog?.filter((dog) => dog.dog_id == dogId)[0]?.total_distance_km
-                        .toFixed(0) ?? '—'}</span>
-                    {/* <InlineTrend className="relative top-[1px]" trend={distanceTrend} label={trendLabel} loading={trendLoading} /> */}
-                </div>
-                }
-                loading={isSummaryLoading}
-                compact />
-            <StatCard
-                title="Sessions/week"
-                value={<div className="inline-flex items-baseline gap-2">
-                    <span>{Summary?.per_dog?.filter((dog) => dog.dog_id == dogId)[0]?.avg_frequency_per_week?.toFixed(1) ?? '—'}</span>
-                    {/* <InlineTrend className="relative top-[1px]" trend={freqTrend} label={trendLabel} loading={trendLoading} /> */}
-                </div>
-                }
-                loading={isSummaryLoading}
-                compact />
-            <StatCard
-                title="Avg training rating"
-                value={<div className="inline-flex items-baseline gap-2">
-                    <span>{Summary?.per_dog?.filter((dog) => dog.dog_id == dogId)[0]?.avg_rating?.toFixed(1) ?? '—'}</span>
-                    {/* <InlineTrend className="relative top-[1px]" trend={ratingTrend} label={trendLabel} loading={trendLoading} /> */}
-                </div>
-                }
-                loading={isSummaryLoading}
-                compact />
-            <StatCard
-                title="Rest days"
-                value={<div className="inline-flex items-baseline gap-2">
-                    <span>{Summary?.per_dog?.filter((dog) => dog.dog_id == dogId)[0]?.time_since_last_training?.toFixed(0) ?? '—'}</span>
-                </div>
-                }
-                loading={isSummaryLoading}
-                compact />
-        </div>
+    const { data: dogSportStats, isLoading: isSportStatsLoading } = useDogSportStats(queryParams, dogId)
+
+    const dogSummary = useMemo(
+        () => Summary?.per_dog?.find((dog) => dog.dog_id === dogId),
+        [Summary, dogId]
     );
 
+    return (
+        <div className="space-y-6">
+            <div className="grid w-full grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+                <StatCard
+                    title="Distance (km)"
+                    value={
+                        <span>
+                            {dogSummary?.total_distance_km?.toFixed(0) ?? "—"}
+                        </span>
+                    }
+                    loading={isSummaryLoading}
+                    compact
+                />
+
+                <StatCard
+                    title="Sessions/week"
+                    value={
+                        <span>
+                            {dogSummary?.avg_frequency_per_week?.toFixed(1) ?? "—"}
+                        </span>
+                    }
+                    loading={isSummaryLoading}
+                    compact
+                />
+
+                <StatCard
+                    title="Avg training rating"
+                    value={
+                        <span>
+                            {dogSummary?.avg_rating?.toFixed(1) ?? "—"}
+                        </span>
+                    }
+                    loading={isSummaryLoading}
+                    compact
+                />
+
+                <StatCard
+                    title="Rest days"
+                    value={
+                        <span>
+                            {dogSummary?.time_since_last_training?.toFixed(0) ?? "—"}
+                        </span>
+                    }
+                    loading={isSummaryLoading}
+                    compact
+                />
+            </div>
+
+            <div className="w-full">
+                <DogSportStatsTable
+                    stats={dogSportStats}
+                    isLoading={isSportStatsLoading}
+                    selectedSportId={selectedSportId}
+                    onSelectSport={(sportId) =>
+                        setSelectedSportId((current) =>
+                            current === sportId ? null : sportId
+                        )
+                    }
+                />
+            </div>
+        </div>
+    );
 }

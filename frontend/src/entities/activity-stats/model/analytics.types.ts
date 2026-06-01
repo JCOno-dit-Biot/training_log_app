@@ -40,14 +40,14 @@ export interface SportDistributionRow {
 }
 
 export interface SportStatRow {
-    dog_id: Number;
+    dog_id: number;
     sport_name: string;
-    sport_id: Number;
+    sport_id: number;
     sport_type: string;
     display_mode: string;
-    total_distance?: Number;
-    avg_rating?: Number;
-    avg_speed?: Number;
+    total_distance?: number;
+    avg_rating?: number;
+    avg_speed?: number;
     avg_pace?: string;
-    activity_count: Number;
+    activity_count: number;
 }

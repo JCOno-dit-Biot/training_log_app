@@ -1,3 +1,4 @@
+export { useDogSportStats } from "./dogs/useDogSportStats";
 export { useLocationHeatmap } from "@/features/analytics/model/useLocationHeatmap";
 export { useSportDistribution } from "@/features/analytics/model/useSportDistribution";
 export { useWeeklySummary } from "@/features/analytics/model/useSummary";
