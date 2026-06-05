@@ -3,7 +3,7 @@ from fastapi.requests import Request
 from fastapi_utils.cbv import cbv
 from typing import List
 from src.repositories.analytics_repository import analytics_repository
-from src.models.analytics import WeeklyStats, WeeklyDogDistance, DogCalendarDay, AnalyticSummary, LocationHeatPoint, SportCount, SportStats
+from src.models.analytics import WeeklyStats, WeeklyDogDistance, WeeklyDogTrend, DogCalendarDay, AnalyticSummary, LocationHeatPoint, SportCount, SportStats
 from src.models import Filter
 from src.deps import get_analytics_repo
 from src.utils.calculation_helpers import get_month_range
@@ -70,6 +70,15 @@ class AnalyticsController:
         kennel_id = request.state.kennel_id
         return self.repo.get_sport_stats(filters, kennel_id, dog_id)
     
+    @router.get("/activities/dogs/{dog_id}/weekly-trends", response_model=list[WeeklyDogTrend])
+    def sport_stats(
+        self,
+        request: Request,  
+        dog_id: int,     
+        filters: Filter = Depends()
+    ):
+        kennel_id = request.state.kennel_id
+        return self.repo.get_weekly_trend_by_sport(filters, kennel_id, dog_id)
 
     @router.get("/activities/weekly-distance", response_model=list[WeeklyDogDistance])
     def get_weekly_distance(

@@ -2,6 +2,7 @@ from pydantic import BaseModel, model_validator
 from datetime import date
 from typing import Optional
 from enum import Enum
+import src.utils.calculation_helpers as ch
 
 class Trend(str, Enum):
     up = "up"
@@ -49,3 +50,22 @@ class WeeklyDogDistance(BaseModel):
     dog_id: int
     dog_name: str
     weekly_distance_km: float
+
+class WeeklyDogTrend(BaseModel):
+    week_start: date
+    dog_id: int
+    sport_id: int
+    display_mode: str
+    weekly_distance_km: float
+    avg_rating: float
+    avg_speed: float
+    avg_pace: Optional[str] = None
+    activity_count: Optional[float] = 0
+
+    @model_validator(mode="after")
+    def calculate_pace_if_pace_mode(self):
+        # calculate pace from speed if not provided
+        if self.avg_speed and self.display_mode == 'pace':
+            self.avg_pace = ch.calculate_pace_from_speed(self.avg_speed)
+
+        return self

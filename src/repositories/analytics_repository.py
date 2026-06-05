@@ -1,7 +1,7 @@
 from typing import List, Optional
 from datetime import datetime, timedelta, timezone
 from psycopg2.extras import RealDictCursor
-from src.models.analytics import WeeklyStats, AnalyticSummary, DogCalendarDay, LocationHeatPoint, SportCount, WeeklyDogDistance, SportStats
+from src.models.analytics import WeeklyStats, AnalyticSummary, DogCalendarDay, LocationHeatPoint, SportCount, WeeklyDogDistance, WeeklyDogTrend, SportStats
 from src.models import Filter
 from src.parsers.analytic_parser import parse_weekly_stats, parse_dog_calendar, parse_summary_from_rows
 from src.utils.db import build_time_window_clause
@@ -107,6 +107,42 @@ class analytics_repository():
             rows = cur.fetchall()
             
             return [WeeklyDogDistance(**row) for row in rows]
+        
+    def get_weekly_trend_by_sport(self, filters: Filter, kennel_id: int, dog_id: int):
+        where_clause, values = build_time_window_clause(filters, "a", "timestamp")
+
+        with self._connection.cursor(cursor_factory= RealDictCursor) as cur:
+            query = f"""
+                    SELECT
+                        d.id AS dog_id,
+                        s.id as sport_id,
+                        s.display_mode as display_mode,
+                        date_trunc('week', a.timestamp)::date AS week_start, -- Monday according to ISO 
+                        COALESCE(SUM(NULLIF(a.distance, 'NaN'::float8)),0) AS weekly_distance_km,
+                        AVG(NULLIF(ad.rating,'NaN'::float8)) AS avg_rating,
+                        AVG(NULLIF(a.speed,'NaN'::float8)) AS avg_speed,
+                        COUNT(*) AS activity_count
+                    FROM activities a
+                    JOIN activity_dogs ad ON ad.activity_id = a.id
+                    JOIN dogs d           ON d.id = ad.dog_id
+                    JOIN sports s         ON s.id = a.sport_id
+                    WHERE d.kennel_id = %s
+                    AND d.id = %s
+                    AND {where_clause}
+                    GROUP BY
+                        d.id,
+                        s.id,
+                        s.display_mode,
+                        date_trunc('week', a.timestamp)
+                    ORDER BY
+                        week_start;
+            """
+            values.insert(0, dog_id)
+            values.insert(0, kennel_id)
+            cur.execute(query, values)
+            rows = cur.fetchall()
+            
+            return [WeeklyDogTrend(**row) for row in rows]
         
     def get_dog_running_per_day(self, start_date, end_date, kennel_id) -> list[DogCalendarDay]:
         with self._connection.cursor(cursor_factory= RealDictCursor) as cur:
@@ -274,7 +310,7 @@ class analytics_repository():
                         s.display_mode as display_mode,
                         SUM(NULLIF(a.distance, 'NaN'::float8)) AS total_distance,
                         AVG(NULLIF(ad.rating,'NaN'::float8)) AS avg_rating,
-                            AVG(NULLIF(a.speed,'NaN'::float8)) AS avg_speed,
+                        AVG(NULLIF(a.speed,'NaN'::float8)) AS avg_speed,
                         COUNT(*) AS activity_count
                     FROM activities a
                     JOIN sports s on a.sport_id = s.id
