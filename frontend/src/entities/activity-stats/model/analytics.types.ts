@@ -51,3 +51,14 @@ export interface SportStatRow {
     avg_pace?: string;
     activity_count: number;
 }
+
+export interface WeeklyTrendRow {
+    week_start: string; // ISO yyyy-mm-dd
+    dog_id: number;
+    sport_id: Int16Array;
+    weekly_distance_km: number;
+    avg_rating?: number;
+    avg_speed?: number;
+    avg_pace?: string;
+    activity_count: number;
+}

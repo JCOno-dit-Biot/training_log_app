@@ -21,5 +21,8 @@ export const analyticsKeys = {
 
         sportStats: (dogId: number, range: DateRangeParams) =>
             ['analytics', 'dogs', dogId, 'sportStats', range.startDate, range.endDate] as const,
+
+        weeklyTrends: (dogId: number, range: DateRangeParams) =>
+            ['analytics', 'dogs', dogId, 'weeklyTrends', range.startDate, range.endDate] as const,
     },
 };
