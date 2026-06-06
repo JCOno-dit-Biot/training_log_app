@@ -71,7 +71,7 @@ class AnalyticsController:
         return self.repo.get_sport_stats(filters, kennel_id, dog_id)
     
     @router.get("/activities/dogs/{dog_id}/weekly-trends", response_model=list[WeeklyDogTrend])
-    def sport_stats(
+    def weekly_trends(
         self,
         request: Request,  
         dog_id: int,     
