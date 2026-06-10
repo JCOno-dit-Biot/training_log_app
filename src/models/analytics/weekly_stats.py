@@ -57,10 +57,10 @@ class WeeklyDogTrend(BaseModel):
     sport_id: int
     display_mode: str
     weekly_distance_km: float
-    avg_rating: float
-    avg_speed: float
     avg_pace: Optional[str] = None
-    activity_count: Optional[float] = 0
+    avg_rating: Optional[float] = None
+    avg_speed: Optional[float] = None
+    activity_count: int = 0
 
     @model_validator(mode="after")
     def calculate_pace_if_pace_mode(self):
