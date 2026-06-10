@@ -61,7 +61,7 @@ export function AnalyticsSidebarGroup({ dogs, icon }: AnalyticsSidebarGroupProps
           variant={isAnalyticsOverview ? "secondary" : "ghost"}
           className="h-12 justify-start px-4 gap-3"
         >
-          <Link to="/analytics" className="flex items-center gap-3 w-full">
+          <Link to={`/analytics${location.search}`} className="flex items-center gap-3 w-full">
             <span className="h-5 w-5">{icon}</span>
             <span className="flex-1 text-left">Analytics</span>
           </Link>
@@ -89,8 +89,8 @@ export function AnalyticsSidebarGroup({ dogs, icon }: AnalyticsSidebarGroupProps
 
             {/* Dogs */}
             {dogs.map((dog) => {
-              const to = `/analytics/dogs/${dog.id}`;
-              const active = location.pathname === to;
+              const to = `/analytics/dogs/${dog.id}${location.search}`;
+              const active = location.pathname.startsWith(`/analytics/dogs/${dog.id}`);
               const dogColor = dog.color ? dog.color : "#f5f2ea"
               return (
                 <Button

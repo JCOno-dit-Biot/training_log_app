@@ -9,6 +9,14 @@ export type DateRange = {
 
 export type PresetKey = 'last7d' | 'last4w' | 'last12w' | 'ytd' | 'last365' | 'custom';
 
+export const PRESETS: Array<{ key: PresetKey; label: string }> = [
+  { key: 'last7d', label: 'Last 7 days' },
+  { key: 'last4w', label: 'Last 4 weeks' },
+  { key: 'last12w', label: 'Last 12 weeks' },
+  { key: 'ytd', label: 'YTD' },
+  { key: 'last365', label: 'Last 365 days' },
+];
+
 export type DateRangeContextValue = {
   range: DateRange;
   setRange: (next: DateRange) => void;
