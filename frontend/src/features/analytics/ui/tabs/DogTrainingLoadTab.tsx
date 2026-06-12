@@ -8,9 +8,8 @@ import { getComparisonRange } from "@/features/dateRangeFilter/utils/getComparis
 import { useDogSportStats } from "../../model/dogs/useDogSportStats";
 import { useDogWeeklyTrends } from "../../model/dogs/useDogWeeklyTrends";
 import { buildWeeklyTrendRows } from "../../utils/buildWeeklyTrendRows";
-import { WeeklyDistanceTrendChart } from "../charts/WeeklyDistanceTrendChart";
+import { WeeklyDogTrendChart } from "../charts/WeeklyDistanceTrendChart";
 import { DogSportStatsTable } from "../tables/DogSportStatsTable";
-
 
 export default function DogTrainingLoadTab({
     dogId
@@ -108,7 +107,19 @@ export default function DogTrainingLoadTab({
                 />
             </div>
 
-            <WeeklyDistanceTrendChart data={trendRows} />
+            <div className="grid gap-6 xl:grid-cols-2">
+                <WeeklyDogTrendChart
+                    data={trendRows}
+                    metric="distance"
+                    isLoading={isWeeklyTrendsLoading}
+                />
+
+                <WeeklyDogTrendChart
+                    data={trendRows}
+                    metric="rating"
+                    isLoading={isWeeklyTrendsLoading}
+                />
+            </div>
         </div>
     );
 }
