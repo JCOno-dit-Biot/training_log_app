@@ -6,7 +6,12 @@ import { useDateRange } from "@/features/dateRangeFilter/model/useDateRange";
 import { getComparisonRange } from "@/features/dateRangeFilter/utils/getComparisonRange";
 
 import { useDogSportStats } from "../../model/dogs/useDogSportStats";
+import { useDogWeeklyTrends } from "../../model/dogs/useDogWeeklyTrends";
+import { buildWeeklyTrendRows } from "../../utils/buildWeeklyTrendRows";
+import { WeeklyDistanceTrendChart } from "../charts/WeeklyDistanceTrendChart";
 import { DogSportStatsTable } from "../tables/DogSportStatsTable";
+
+
 export default function DogTrainingLoadTab({
     dogId
 }:
@@ -27,11 +32,20 @@ export default function DogTrainingLoadTab({
     const { data: prevSummary, isLoading: isPrevSummaryLoading } = useWeeklySummary(comparisonRange);
 
     const { data: dogSportStats, isLoading: isSportStatsLoading } = useDogSportStats(queryParams, dogId)
+    const { data: dogWeeklyTrends, isLoading: isWeeklyTrendsLoading } = useDogWeeklyTrends(queryParams, dogId)
+
+    console.log(dogWeeklyTrends)
 
     const dogSummary = useMemo(
         () => Summary?.per_dog?.find((dog) => dog.dog_id === dogId),
         [Summary, dogId]
     );
+
+    const trendRows = useMemo(
+        () => buildWeeklyTrendRows(dogWeeklyTrends, selectedSportId),
+        [dogWeeklyTrends, selectedSportId]
+    );
+
 
     return (
         <div className="space-y-6">
@@ -93,6 +107,8 @@ export default function DogTrainingLoadTab({
                     }
                 />
             </div>
+
+            <WeeklyDistanceTrendChart data={trendRows} />
         </div>
     );
 }

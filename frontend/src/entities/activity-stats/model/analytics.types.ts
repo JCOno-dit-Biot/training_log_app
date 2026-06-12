@@ -44,7 +44,7 @@ export interface SportStatRow {
     sport_name: string;
     sport_id: number;
     sport_type: string;
-    display_mode: string;
+    display_mode: "pace" | "speed";
     total_distance?: number;
     avg_rating?: number;
     avg_speed?: number;
@@ -55,10 +55,11 @@ export interface SportStatRow {
 export interface WeeklyTrendRow {
     week_start: string; // ISO yyyy-mm-dd
     dog_id: number;
-    sport_id: Int16Array;
+    sport_id: number;
     weekly_distance_km: number;
-    avg_rating?: number;
-    avg_speed?: number;
-    avg_pace?: string;
+    display_mode: "pace" | "speed";
+    avg_rating: number | null;
+    avg_speed: number | null;
+    avg_pace: string | null;
     activity_count: number;
 }
