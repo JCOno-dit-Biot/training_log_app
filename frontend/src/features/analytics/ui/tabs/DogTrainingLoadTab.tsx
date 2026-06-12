@@ -41,8 +41,8 @@ export default function DogTrainingLoadTab({
     );
 
     const trendRows = useMemo(
-        () => buildWeeklyTrendRows(dogWeeklyTrends, selectedSportId),
-        [dogWeeklyTrends, selectedSportId]
+        () => buildWeeklyTrendRows(dogWeeklyTrends, selectedSportId, queryParams),
+        [dogWeeklyTrends, selectedSportId, queryParams.startDate, queryParams.endDate]
     );
 
     const selectedSportLabel = dogSportStats?.find((sport) => sport.sport_id === selectedSportId)?.sport_name ?? "All sports";

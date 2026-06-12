@@ -1,5 +1,5 @@
 import type { SportStatRow } from "@/entities/activity-stats/model/analytics.types";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import {
     Table,
     TableBody,
@@ -43,12 +43,14 @@ export function DogSportStatsTable({
     onSelectSport,
 }: Props) {
     return (
-        <Card>
-            <CardHeader>
+        <Card className="h-full gap-0">
+            <CardHeader className="pb-0">
                 <CardTitle>Sport Summary</CardTitle>
             </CardHeader>
-
-            <CardContent>
+            <CardDescription className='px-6'>
+                Select sport to filter chart data
+            </CardDescription>
+            <CardContent className="h-[180px] overflow-y-auto">
                 {isLoading ? (
                     <div className="text-sm text-muted-foreground">
                         Loading...
@@ -59,7 +61,7 @@ export function DogSportStatsTable({
                     </div>
                 ) : (
                     <Table>
-                        <TableHeader>
+                        <TableHeader className="sticky top-0 z-50">
                             <TableRow>
                                 <TableHead>Sport</TableHead>
                                 <TableHead className="text-right">Sessions</TableHead>
