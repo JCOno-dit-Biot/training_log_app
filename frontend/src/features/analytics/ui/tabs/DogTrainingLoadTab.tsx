@@ -33,7 +33,7 @@ export default function DogTrainingLoadTab({
     const { data: dogSportStats, isLoading: isSportStatsLoading } = useDogSportStats(queryParams, dogId)
     const { data: dogWeeklyTrends, isLoading: isWeeklyTrendsLoading } = useDogWeeklyTrends(queryParams, dogId)
 
-    console.log(dogWeeklyTrends)
+    console.log(dogSportStats)
 
     const dogSummary = useMemo(
         () => Summary?.per_dog?.find((dog) => dog.dog_id === dogId),
@@ -45,66 +45,59 @@ export default function DogTrainingLoadTab({
         [dogWeeklyTrends, selectedSportId]
     );
 
+    const selectedSportLabel = dogSportStats?.find((sport) => sport.sport_id === selectedSportId)?.sport_name ?? "All sports";
 
     return (
         <div className="space-y-6">
-            <div className="grid w-full grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-                <StatCard
-                    title="Distance (km)"
-                    value={
-                        <span>
-                            {dogSummary?.total_distance_km?.toFixed(0) ?? "—"}
-                        </span>
-                    }
-                    loading={isSummaryLoading}
-                    compact
-                />
+            <div className="grid gap-6 xl:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                    <StatCard
+                        title="Distance (km)"
+                        value={
+                            <span>
+                                {dogSummary?.total_distance_km?.toFixed(0) ?? "—"}
+                            </span>
+                        }
+                        loading={isSummaryLoading}
+                        compact
+                    />
 
-                <StatCard
-                    title="Sessions/week"
-                    value={
-                        <span>
-                            {dogSummary?.avg_frequency_per_week?.toFixed(1) ?? "—"}
-                        </span>
-                    }
-                    loading={isSummaryLoading}
-                    compact
-                />
+                    <StatCard
+                        title="Sessions/week"
+                        value={
+                            <span>
+                                {dogSummary?.avg_frequency_per_week?.toFixed(1) ?? "—"}
+                            </span>
+                        }
+                        loading={isSummaryLoading}
+                        compact
+                    />
 
-                <StatCard
-                    title="Avg training rating"
-                    value={
-                        <span>
-                            {dogSummary?.avg_rating?.toFixed(1) ?? "—"}
-                        </span>
-                    }
-                    loading={isSummaryLoading}
-                    compact
-                />
+                    <StatCard
+                        title="Avg training rating"
+                        value={
+                            <span>
+                                {dogSummary?.avg_rating?.toFixed(1) ?? "—"}
+                            </span>
+                        }
+                        loading={isSummaryLoading}
+                        compact
+                    />
 
-                <StatCard
-                    title="Rest days"
-                    value={
-                        <span>
-                            {dogSummary?.time_since_last_training?.toFixed(0) ?? "—"}
-                        </span>
-                    }
-                    loading={isSummaryLoading}
-                    compact
-                />
-            </div>
+                </div>
 
-            <div className="w-full">
-                <DogSportStatsTable
-                    stats={dogSportStats}
-                    isLoading={isSportStatsLoading}
-                    selectedSportId={selectedSportId}
-                    onSelectSport={(sportId) =>
-                        setSelectedSportId((current) =>
-                            current === sportId ? null : sportId
-                        )
-                    }
-                />
+                <div className="xl:col-span-2">
+                    <DogSportStatsTable
+                        stats={dogSportStats}
+                        isLoading={isSportStatsLoading}
+                        selectedSportId={selectedSportId}
+                        onSelectSport={(sportId) =>
+                            setSelectedSportId((current) =>
+                                current === sportId ? null : sportId
+                            )
+                        }
+                    />
+                </div>
             </div>
 
             <div className="grid gap-6 xl:grid-cols-2">
@@ -112,12 +105,14 @@ export default function DogTrainingLoadTab({
                     data={trendRows}
                     metric="distance"
                     isLoading={isWeeklyTrendsLoading}
+                    scopeLabel={selectedSportLabel}
                 />
 
                 <WeeklyDogTrendChart
                     data={trendRows}
                     metric="rating"
                     isLoading={isWeeklyTrendsLoading}
+                    scopeLabel={selectedSportLabel}
                 />
             </div>
         </div>

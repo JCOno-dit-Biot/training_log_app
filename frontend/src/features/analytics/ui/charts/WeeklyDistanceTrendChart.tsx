@@ -8,6 +8,7 @@ import {
     YAxis,
 } from "recharts";
 
+import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 
 type TrendMetric = "distance" | "rating" | "speed";
@@ -65,6 +66,7 @@ type WeeklyDogTrendChartProps = {
     metric: TrendMetric;
     title?: string;
     isLoading?: boolean;
+    scopeLabel?: string;
 };
 
 export function WeeklyDogTrendChart({
@@ -72,6 +74,7 @@ export function WeeklyDogTrendChart({
     metric,
     title,
     isLoading,
+    scopeLabel,
 }: WeeklyDogTrendChartProps) {
 
     const config = metricConfig[metric];
@@ -79,7 +82,15 @@ export function WeeklyDogTrendChart({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>{title ?? config.title}</CardTitle>
+                <CardTitle>{title ?? config.title}
+                    {scopeLabel && (
+                        <span className="m-3">
+                            <Badge variant="secondary">
+                                {scopeLabel}
+                            </Badge>
+                        </span>
+                    )}
+                </CardTitle>
             </CardHeader>
 
             <CardContent className="h-72">
