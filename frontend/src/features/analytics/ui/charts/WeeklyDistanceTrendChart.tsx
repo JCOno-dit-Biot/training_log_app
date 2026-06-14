@@ -134,7 +134,7 @@ export function WeeklyDogTrendChart({
                                 type="monotone"
                                 dataKey={config.dataKey as string}
                                 name={config.label}
-                                dot={false}
+                                dot={true}
                                 connectNulls
                             />
                         </LineChart>

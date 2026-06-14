@@ -47,7 +47,7 @@ export function DogSportStatsTable({
             <CardHeader className="pb-0">
                 <CardTitle>Sport Summary</CardTitle>
             </CardHeader>
-            <CardDescription className='px-6'>
+            <CardDescription className='px-6 pb-1'>
                 Select sport to filter chart data
             </CardDescription>
             <CardContent className="h-[180px] overflow-y-auto">
@@ -72,41 +72,42 @@ export function DogSportStatsTable({
                         </TableHeader>
 
                         <TableBody>
-                            {stats.map((sport) => {
-                                const isSelected = selectedSportId === sport.sport_id;
+                            {stats.sort((a, b) => b.activity_count - a.activity_count)
+                                .map((sport) => {
+                                    const isSelected = selectedSportId === sport.sport_id;
 
-                                return (
-                                    <TableRow
-                                        key={sport.sport_id}
-                                        onClick={() => onSelectSport?.(sport.sport_id)}
-                                        className={
-                                            onSelectSport
-                                                ? `cursor-pointer ${isSelected ? "bg-secondary" : ""}`
-                                                : undefined
-                                        }
-                                    >
-                                        <TableCell className="font-medium">
-                                            {sport.sport_name}
-                                        </TableCell>
+                                    return (
+                                        <TableRow
+                                            key={sport.sport_id}
+                                            onClick={() => onSelectSport?.(sport.sport_id)}
+                                            className={
+                                                onSelectSport
+                                                    ? `cursor-pointer ${isSelected ? "bg-secondary" : ""}`
+                                                    : undefined
+                                            }
+                                        >
+                                            <TableCell className="font-medium">
+                                                {sport.sport_name}
+                                            </TableCell>
 
-                                        <TableCell className="text-right">
-                                            {sport.activity_count ?? 0}
-                                        </TableCell>
+                                            <TableCell className="text-right">
+                                                {sport.activity_count ?? 0}
+                                            </TableCell>
 
-                                        <TableCell className="text-right">
-                                            {formatDistance(sport.total_distance)}
-                                        </TableCell>
+                                            <TableCell className="text-right">
+                                                {formatDistance(sport.total_distance)}
+                                            </TableCell>
 
-                                        <TableCell className="text-right">
-                                            {formatRating(sport.avg_rating)}
-                                        </TableCell>
+                                            <TableCell className="text-right">
+                                                {formatRating(sport.avg_rating)}
+                                            </TableCell>
 
-                                        <TableCell className="text-right">
-                                            {formatAvgPaceOrSpeed(sport)}
-                                        </TableCell>
-                                    </TableRow>
-                                );
-                            })}
+                                            <TableCell className="text-right">
+                                                {formatAvgPaceOrSpeed(sport)}
+                                            </TableCell>
+                                        </TableRow>
+                                    );
+                                })}
                         </TableBody>
                     </Table>
                 )}
