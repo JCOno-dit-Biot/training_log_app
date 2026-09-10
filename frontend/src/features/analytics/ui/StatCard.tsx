@@ -5,6 +5,9 @@ import type { MetricTrend } from '@/features/analytics/utils/computeMetricTrend'
 import { cn } from '@/shared/lib/utils';
 import { Spinner } from '@/shared/ui/spinner';
 
+
+type TrendIntent = 'positive-up' | 'neutral';
+
 function formatPct(p: number) {
     const sign = p > 0 ? '+' : '';
     return `${sign}${Math.round(p * 100)}%`;
@@ -20,11 +23,13 @@ export function InlineTrend({
     label,          // "vs last year" / "vs prev period"
     loading,
     className,
+    intent = 'neutral',
 }: {
     trend?: MetricTrend;
     label?: string;
     loading?: boolean;
     className?: string;
+    intent?: TrendIntent;
 }) {
     if (loading) return null;
     if (!trend || trend.direction === 'none' || trend.pct == null) return null;
@@ -41,15 +46,51 @@ export function InlineTrend({
         <span
             className={cn(
                 'inline-flex items-center gap-1 text-sm font-medium',
-                isUp && 'text-green-600',
-                isDown && 'text-red-600',
-                !isUp && !isDown && 'text-muted-foreground',
+                intent === 'neutral' && 'text-muted-foreground',
+                intent === 'positive-up' && isUp && 'text-green-600',
+                intent === 'positive-up' && isDown && 'text-red-600',
                 className
             )}
             title={label ? `${formatPct(trend.pct)} ${label}` : formatPct(trend.pct)}
         >
             <Icon className="h-4 w-4" />
             {formatPct(trend.pct)}
+        </span>
+    );
+}
+
+export function InlineDelta({
+    value,
+    label,
+    digits = 1,
+    positiveIsGood = false,
+}: {
+    value?: number | null;
+    label?: string;
+    digits?: number;
+    positiveIsGood?: boolean;
+}) {
+    if (value == null || Math.abs(value) < 0.05) return null;
+
+    const isUp = value > 0;
+    const Icon = isUp ? ArrowUp : ArrowDown;
+
+    return (
+        <span
+            className={cn(
+                'inline-flex items-center gap-1 text-sm font-medium',
+                !positiveIsGood && 'text-muted-foreground',
+                positiveIsGood && isUp && 'text-green-600',
+                positiveIsGood && !isUp && 'text-red-600'
+            )}
+            title={
+                label
+                    ? `${formatSigned(value, digits)} ${label}`
+                    : formatSigned(value, digits)
+            }
+        >
+            <Icon className="h-4 w-4" />
+            {formatSigned(value, digits)}
         </span>
     );
 }

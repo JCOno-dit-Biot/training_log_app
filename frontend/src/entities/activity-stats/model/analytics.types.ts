@@ -63,3 +63,16 @@ export interface WeeklyTrendRow {
     avg_pace: string | null;
     activity_count: number;
 }
+
+export type TrainingStripActivity = {
+    id: number | string;
+    timestamp: string;
+    distance: number;
+    sport_name?: string;
+};
+
+export type TrainingStripDay = {
+    date: Date;
+    activities: TrainingStripActivity[];
+    total_distance: number;
+};
