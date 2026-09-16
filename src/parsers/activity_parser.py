@@ -17,7 +17,8 @@ def parse_activity_from_row(row: dict) -> Dog:
                 lap_number=lap['lap_number'],
                 speed=lap['speed'],
                 lap_distance=lap['lap_distance'],
-                lap_time_delta=lap['lap_time']
+                lap_time_delta=lap['lap_time'],
+                lap_type=lap['lap_type']
             ))
 
     #there should always be at least one dog

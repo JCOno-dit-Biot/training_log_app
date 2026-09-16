@@ -61,7 +61,8 @@ class activity_repository(abstract_repository):
                                 'lap_number', wl.lap_number,
                                 'speed', wl.speed,
                                 'lap_time', wl.lap_time,
-                                'lap_distance', wl.lap_distance
+                                'lap_distance', wl.lap_distance,
+                                'lap_type',  wl.lap_type
                             )) FILTER (WHERE wl.id IS NOT NULL) AS laps
                         FROM activities a
                         JOIN runners r ON a.runner_id = r.id
@@ -138,7 +139,8 @@ class activity_repository(abstract_repository):
                                 'lap_number', wl.lap_number,
                                 'speed', wl.speed,
                                 'lap_time', wl.lap_time,
-                                'lap_distance', wl.lap_distance
+                                'lap_distance', wl.lap_distance,
+                                'lap_type',  wl.lap_type
                             )) FILTER (WHERE wl.id IS NOT NULL) AS laps
                         FROM activities a
                         JOIN runners r ON a.runner_id = r.id
@@ -295,9 +297,9 @@ class activity_repository(abstract_repository):
                 if len(activity.laps) > 0:
                     for lap in activity.laps:
                         cur.execute("""
-                            INSERT INTO workout_laps (activity_id, lap_number, lap_time, lap_distance, speed)
-                            VALUES (%s, %s, %s, %s, %s)
-                        """, (activity_id, lap.lap_number, lap.lap_time_delta, lap.lap_distance, lap.speed,))
+                            INSERT INTO workout_laps (activity_id, lap_number, lap_time, lap_distance, speed, lap_type)
+                            VALUES (%s, %s, %s, %s, %s, %s)
+                        """, (activity_id, lap.lap_number, lap.lap_time_delta, lap.lap_distance, lap.speed, lap.lap_type,))
 
                 if activity.weather is not None:
                     cur.execute("""
@@ -374,9 +376,10 @@ class activity_repository(abstract_repository):
                             UPDATE workout_laps 
                             SET lap_time = %s,
                                 lap_distance = %s,
-                                speed = %s
+                                speed = %s,
+                                lap_type = %s
                             WHERE activity_id = %s AND lap_number = %s
-                        """, (lap.lap_time_delta, lap.lap_distance, lap.speed, activity_id, lap.lap_number))
+                        """, (lap.lap_time_delta, lap.lap_distance, lap.speed, activity_id, lap.lap_number,  lap.lap_type,))
 
                 # Weather update
                 if weather_value is not _weather_sentinel:
