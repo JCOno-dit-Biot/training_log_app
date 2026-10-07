@@ -1,6 +1,7 @@
 import pytest
 from src.repositories.activity_repository import activity_repository
 from src.models.common import ActivityQueryFilters
+from src.models.activity import ActivityLaps, LapType
 from datetime import date, timezone, datetime, timedelta
 from psycopg2.extras import RealDictCursor
 
@@ -176,6 +177,50 @@ def test_create_activity(test_activity_create, activity_repo):
         assert weather[2] == 9.5
         assert weather[3] == 0.85
         assert weather[4] == "rainy"
+
+def test_create_activity_with_rest_laps(test_activity_create, activity_repo):
+
+    rest_laps = test_activity_create.laps.copy()
+
+
+    rest_laps.insert(1, 
+                    ActivityLaps(
+                        lap_number = 4,
+                        lap_type=LapType.rest,
+                        lap_distance = 0,
+                        lap_time = "2:30",
+                        lap_time_delta=timedelta(minutes = 2, seconds = 30)
+                    )
+    )
+
+    test_activity_create.laps = rest_laps
+
+    id = activity_repo.create(test_activity_create)
+    assert id == 12
+    with activity_repo._connection.cursor() as cur:
+        cur.execute("""SELECT * FROM activities WHERE id = %s""", (id,))
+        activity = cur.fetchone()
+        assert activity[0] == id
+        assert activity[3] == datetime(2025, 4, 1, 9, 30, tzinfo=timezone.utc)
+
+        cur.execute("""SELECT * FROM workout_laps WHERE activity_id = %s""", (id,))
+        laps = cur.fetchall()
+        assert len(laps) == 4
+        assert laps[1][-1] == LapType.rest
+        assert laps[1][-2] == 0
+
+        cur.execute("""SELECT * FROM activity_dogs WHERE activity_id = %s""", (id,))
+        dogs =  cur.fetchall()
+        assert len(dogs) == 2
+
+        cur.execute("""SELECT * FROM weather_entries WHERE activity_id = %s""", (id,))
+        weather = cur.fetchone()
+        assert weather is not None
+        assert weather[1] == 12
+        assert weather[2] == 9.5
+        assert weather[3] == 0.85
+        assert weather[4] == "rainy"
+
 
 def test_create_activity_with_temps(test_activity_create_with_temperature_measurements, activity_repo):
     id = activity_repo.create(test_activity_create_with_temperature_measurements)

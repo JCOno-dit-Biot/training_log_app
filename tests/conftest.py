@@ -2,7 +2,7 @@ import pytest
 from dotenv import load_dotenv
 import os
 from datetime import date, timezone, datetime, timedelta
-from src.models.activity import Activity, ActivityLaps, ActivityDogs, ActivityCreate, ActivityDogsCreate, DogTemperatureCreate
+from src.models.activity import Activity, ActivityLaps, ActivityDogs, ActivityCreate, ActivityDogsCreate, DogTemperatureCreate, LapType
 from src.models.location import Location
 from src.models.dog import Dog
 from src.models.runner import Runner
@@ -78,9 +78,9 @@ def test_activity():
                 )
         ],
         laps=[
-            ActivityLaps(lap_number=1, speed=21.0, pace="02:51", lap_distance = 1, lap_time_delta=timedelta(minutes = 2, seconds = 51) ),
-            ActivityLaps(lap_number=2, speed=20.1, pace="02:59", lap_distance = 1, lap_time_delta=timedelta(minutes = 2, seconds = 59)),
-            ActivityLaps(lap_number=3, speed=19.8, pace="03:01", lap_distance = 1, lap_time_delta=timedelta(minutes = 3, seconds = 1))
+            ActivityLaps(lap_number=1, lap_type=LapType.active, speed=21.0, pace="02:51", lap_distance = 1, lap_time_delta=timedelta(minutes = 2, seconds = 51) ),
+            ActivityLaps(lap_number=2, lap_type=LapType.active, speed=20.1, pace="02:59", lap_distance = 1, lap_time_delta=timedelta(minutes = 2, seconds = 59)),
+            ActivityLaps(lap_number=3, lap_type=LapType.active, speed=19.8, pace="03:01", lap_distance = 1, lap_time_delta=timedelta(minutes = 3, seconds = 1))
         ],
         weather=Weather(
             temperature=9.5,
@@ -115,9 +115,9 @@ def test_activity_create():
             )
         ],
         laps=[
-            ActivityLaps(lap_number=1, speed=21.0, pace="02:51", lap_distance = 1, lap_time_delta=timedelta(minutes = 2, seconds = 51) ),
-            ActivityLaps(lap_number=2, speed=20.1, pace="02:59", lap_distance = 1, lap_time_delta=timedelta(minutes = 2, seconds = 59)),
-            ActivityLaps(lap_number=3, speed=19.8, pace="03:01", lap_distance = 1, lap_time_delta=timedelta(minutes = 3, seconds = 1))
+            ActivityLaps(lap_number=1, lap_type=LapType.active, speed=21.0, pace="02:51", lap_distance = 1, lap_time_delta=timedelta(minutes = 2, seconds = 51) ),
+            ActivityLaps(lap_number=2, lap_type=LapType.active, speed=20.1, pace="02:59", lap_distance = 1, lap_time_delta=timedelta(minutes = 2, seconds = 59)),
+            ActivityLaps(lap_number=3, lap_type=LapType.active, speed=19.8, pace="03:01", lap_distance = 1, lap_time_delta=timedelta(minutes = 3, seconds = 1))
         ],
         weather=Weather(
             temperature=9.5,

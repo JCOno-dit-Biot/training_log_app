@@ -379,7 +379,7 @@ class activity_repository(abstract_repository):
                                 speed = %s,
                                 lap_type = %s
                             WHERE activity_id = %s AND lap_number = %s
-                        """, (lap.lap_time_delta, lap.lap_distance, lap.speed, activity_id, lap.lap_number,  lap.lap_type,))
+                        """, (lap.lap_time_delta, lap.lap_distance, lap.speed, lap.lap_type, activity_id, lap.lap_number,))
 
                 # Weather update
                 if weather_value is not _weather_sentinel:
