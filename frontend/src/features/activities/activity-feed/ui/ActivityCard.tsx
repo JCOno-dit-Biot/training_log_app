@@ -264,8 +264,9 @@ export default function ActivityCard({
         showLaps && activity.laps?.length > 0 && (
           <div className="px-6 pb-2">
             <div className="rounded-md border bg-secondary/20 px-4 py-3">
-              <div className="grid grid-cols-3 gap-2 text-center text-sm">
+              <div className="grid grid-cols-4 gap-2 text-center text-sm">
                 <div className="font-semibold text-primary">Lap</div>
+                <div className="font-semibold text-primary">Type</div>
                 <div className="font-semibold text-primary">Distance</div>
                 <div className="font-semibold text-primary">Time</div>
 
@@ -274,7 +275,8 @@ export default function ActivityCard({
                   .sort((a, b) => a.lap_number - b.lap_number)
                   .map((lap) => (
                     <React.Fragment key={lap.lap_number}>
-                      <div>Lap {lap.lap_number}</div>
+                      <div>Lap {lap.lap_number + 1}</div>
+                      <div>{lap.lap_type.charAt(0).toUpperCase() + lap.lap_type.slice(1)}</div>
                       <div>{lap.lap_distance} km</div>
                       <div>{lap.lap_time}</div>
                     </React.Fragment>
