@@ -1,9 +1,31 @@
+import os
+import uvicorn
+import redis
+
 from fastapi import FastAPI
+from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
 from auth.api.userController import user_controller_router
-import uvicorn
+from auth.services.rateLimiter import RateLimiter
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    redis_client = redis.Redis.from_url(
+        os.environ["REDIS_URL"],
+        socket_connect_timeout=1,
+        socket_timeout=1,
+    )
+
+    app.state.rate_limiter = RateLimiter(redis_client)
+
+    try:
+        yield
+    finally:
+        redis_client.close()
+
+
+app = FastAPI(lifespan=lifespan)
 
 # Allow requests from frontend dev server
 origins = [

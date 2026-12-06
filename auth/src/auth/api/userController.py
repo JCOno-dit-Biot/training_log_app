@@ -7,6 +7,7 @@ from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from pydantic import ValidationError
 from jwt.exceptions import PyJWTError
 from auth.services.userService import UserService
+from auth.dependencies.rateLimit import rate_limit
 
 from auth.models.user import UsersIn, Users
 from auth.models.customException import CustomValidationException, TokenDecodeError
@@ -24,7 +25,12 @@ class UserController:
     def __init__(self, user_service: UserService = Depends()):
         self.userService = user_service
 
-    @user_controller_router.post("/reset-password", response_model=CustomResponseModel, status_code=status.HTTP_200_OK)
+    @user_controller_router.post(
+        "/reset-password",
+        response_model=CustomResponseModel,
+        status_code=status.HTTP_200_OK,
+        dependencies=[Depends(rate_limit("password-change", 5, 60))]
+    )
     def reset_password(self, email: str = Form(...), old_password: str = Form(...), new_password: str = Form(...)):
         '''
         Route to reset user's password
@@ -61,7 +67,12 @@ class UserController:
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e)) 
 
-    @user_controller_router.post("/token", response_model=SessionTokenResponse, status_code = 201)
+    @user_controller_router.post(
+        "/token",
+        response_model=SessionTokenResponse,
+        status_code = 201,
+        dependencies=[Depends(rate_limit("login", 10, 60))]
+    )
     def get_token(self, response: Response, form_data: OAuth2PasswordRequestForm = Depends()):
         ''' 
         Route to get a JWT and a refresh token. JWT expires on a short time scale, refresh tokens are long lived and can be used to regenerate a new JWT token.
@@ -104,7 +115,10 @@ class UserController:
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e)) 
     
-    @user_controller_router.post("/validate", status_code=status.HTTP_200_OK)
+    @user_controller_router.post(
+        "/validate",
+        status_code=status.HTTP_200_OK,
+        dependencies=[Depends(rate_limit("validate", 60, 60))])
     def validate_token(self, payload: ValidateTokenRequest):
         try:
             user_dict = self.userService.authenticate_user(payload.token)
@@ -116,7 +130,11 @@ class UserController:
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e)) 
 
-    @user_controller_router.post("/refresh-token", response_model=SessionTokenResponse, status_code=200)
+    @user_controller_router.post(
+        "/refresh-token",
+        response_model=SessionTokenResponse,
+        status_code=200,
+        dependencies=[Depends(rate_limit("refresh", 30, 60))])
     def refresh_token(self, request: Request, token=Depends(oauth2_scheme)):
         '''
         Route to renew JWT tokens that have expired
@@ -137,7 +155,11 @@ class UserController:
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e)) 
         
-    @user_controller_router.post("/logout", status_code=200)
+    @user_controller_router.post(
+        "/logout",
+        status_code=200,
+        dependencies=[Depends(rate_limit("logout", 10, 60))]
+    )
     def logout(self, request: Request, response: Response):
         refresh_token = request.cookies.get("refresh_token")
         try:
