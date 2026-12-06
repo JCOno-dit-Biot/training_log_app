@@ -1,5 +1,5 @@
 import logging
-
+import os
 from ipaddress import ip_address
 
 from fastapi import Request, HTTPException
@@ -9,6 +9,21 @@ from redis.exceptions import RedisError
 logger = logging.getLogger(__name__)
 
 
+def get_client_ip(request: Request) -> str:
+    if os.getenv("ENV") == "dev":
+        # for local dev, the X-Client-IP is not set
+        raw_ip = request.client.host if request.client else None
+    else:
+        raw_ip = request.headers.get("X-Client-IP")
+
+    try:
+        return ip_address(raw_ip or "").compressed
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid client IP",
+        )
+
 def rate_limit(
     endpoint: str,
     limit: int,
@@ -16,16 +31,7 @@ def rate_limit(
 ):
     def dependency(request: Request):
 
-        raw_ip = request.headers.get("X-Client-IP")
-
-        try:
-            # ensure the ip set in header is valid
-            client_ip = ip_address(raw_ip or "").compressed
-        except ValueError:
-            raise HTTPException(
-                status_code=400,
-                detail="Invalid client IP",
-            )
+        client_ip = get_client_ip(request)
 
         # create Redis key
         key = f"ratelimit:{endpoint}:{client_ip}"
