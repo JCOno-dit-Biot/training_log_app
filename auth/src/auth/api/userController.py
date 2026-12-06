@@ -106,9 +106,8 @@ class UserController:
     
     @user_controller_router.post("/validate", status_code=status.HTTP_200_OK)
     def validate_token(self, payload: ValidateTokenRequest):
-        token = payload.get("token")
         try:
-            user_dict = self.userService.authenticate_user(token)
+            user_dict = self.userService.authenticate_user(payload.token)
             return user_dict
         except TokenDecodeError as decoding_error:
             raise HTTPException(status_code=401, detail = str(decoding_error))
