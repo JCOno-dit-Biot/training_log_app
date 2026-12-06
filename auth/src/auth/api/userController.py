@@ -3,16 +3,14 @@ import logging
 
 from fastapi import Depends, APIRouter, Form, HTTPException, Query, status, Response, Request
 from fastapi_utils.cbv import cbv
-from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from pydantic import ValidationError
 from jwt.exceptions import PyJWTError
 from auth.services.userService import UserService
 
 from auth.models.user import UsersIn, Users
-from auth.models.kennel import Kennel
 from auth.models.customException import CustomValidationException, TokenDecodeError
-from auth.models.customResponseModel import CustomResponseModel, SessionTokenResponse
+from auth.models.customResponseModel import CustomResponseModel, SessionTokenResponse, ValidateTokenRequest
 
 user_controller_router = APIRouter()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="http://localhost:8001/auth/token")
@@ -107,15 +105,10 @@ class UserController:
             raise HTTPException(status_code=500, detail=str(e)) 
     
     @user_controller_router.post("/validate", status_code=status.HTTP_200_OK)
-    def validate_token(self, payload: dict):
+    def validate_token(self, payload: ValidateTokenRequest):
         token = payload.get("token")
         try:
             user_dict = self.userService.authenticate_user(token)
-            if user_dict is None:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail = "User not found in token"
-                )
             return user_dict
         except TokenDecodeError as decoding_error:
             raise HTTPException(status_code=401, detail = str(decoding_error))
