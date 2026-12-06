@@ -26,45 +26,6 @@ class UserController:
     def __init__(self, user_service: UserService = Depends()):
         self.userService = user_service
 
-    @user_controller_router.get("/kennels", response_model=list[Kennel], status_code=status.HTTP_200_OK)
-    def get_all_kennels(self):
-        try:
-            kennel_list = self.userService.get_all_kennels()
-            return [Kennel.model_validate(kennel) for kennel in kennel_list]
-        except Exception as e:
-            raise HTTPException(status_code = e.status_code, detail=str(e.detail))
-        
-    @user_controller_router.post("/register", response_model=CustomResponseModel, status_code=status.HTTP_201_CREATED)
-    def register(self, email: str = Form(...), password: str = Form(), kennel_name: str = Form(...)):
-        ''' 
-        Route to register new user, user must provide a kennel name from dropdown or enter a new kennel name
-        '''
-    
-        try: 
-            user = UsersIn(
-                email = email,
-                password = password,
-                kennel_name = kennel_name
-            )
-            
-            usr_id = self.userService.register(user)
-
-            if usr_id is not False:
-                return CustomResponseModel(status_code = 201, message = f"User {user.email} was succesfully registered")
-            else:
-                raise HTTPException(status_code=422, detail="User already exists")
-        except ValidationError as validation_error:
-            for err in validation_error.errors():
-                if err['loc'][0] == 'email':
-                    raise CustomValidationException(
-                        field = "email",
-                        message = "Invalid format for registration information"
-                    )
-        except HTTPException: 
-            raise
-        except Exception as e:
-            raise HTTPException(status_code=500, detail=str(e)) 
-        
     @user_controller_router.post("/reset-password", response_model=CustomResponseModel, status_code=status.HTTP_200_OK)
     def reset_password(self, email: str = Form(...), old_password: str = Form(...), new_password: str = Form(...)):
         '''
