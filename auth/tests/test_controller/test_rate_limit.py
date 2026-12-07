@@ -1,3 +1,5 @@
+from redis.exceptions import ConnectionError
+
 def test_login_rate_limit_exceeded(
     client,
     mock_rate_limiter,
@@ -19,7 +21,25 @@ def test_login_rate_limit_exceeded(
     mock_user_service.get_access_token.assert_not_called()
     mock_user_service.get_refresh_token.assert_not_called()
 
-from redis.exceptions import ConnectionError
+def test_login_rate_limit_custom_ip(client, mock_rate_limiter):
+    mock_rate_limiter.check.return_value = (False, 42)
+
+    response = client.post(
+        "/token",
+        data={
+            "username": "test@example.com",
+            "password": "test-password",
+        },
+        headers={"X-Client-IP": "192.0.2.3"},
+    )
+
+    assert response.status_code == 429
+
+    mock_rate_limiter.check.assert_called_once_with(
+        key="ratelimit:login:192.0.2.3",
+        limit=10,
+        window_seconds=60,
+    )
 
 
 def test_rate_limiter_unavailable(
