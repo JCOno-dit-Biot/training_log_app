@@ -24,8 +24,13 @@ async def lifespan(app: FastAPI):
     finally:
         redis_client.close()
 
+is_dev = os.getenv("ENV") == "dev"
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(
+    docs_url="/docs" if is_dev else None,
+    redoc_url="/redoc" if is_dev else None,
+    openapi_url="/openapi.json" if is_dev else None,
+    lifespan=lifespan)
 
 # Allow requests from frontend dev server
 origins = [
