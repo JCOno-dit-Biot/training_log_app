@@ -117,8 +117,8 @@ class UserController:
     
     @user_controller_router.post(
         "/validate",
-        status_code=status.HTTP_200_OK,
-        dependencies=[Depends(rate_limit("validate", 60, 60))])
+        status_code=status.HTTP_200_OK
+    )
     def validate_token(self, payload: ValidateTokenRequest):
         try:
             user_dict = self.userService.authenticate_user(payload.token)
