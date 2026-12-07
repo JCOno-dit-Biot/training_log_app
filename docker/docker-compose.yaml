@@ -40,15 +40,31 @@ services:
     - "8001:8001"
     networks:
       - db_network
+    depends_on:
+      redis:
+        condition: service_healthy
 
-  frontend:
-    build: 
-      context: ../
-      dockerfile: ./frontend/Dockerfile
-    ports:
-      - "80:80"           # browse at http://<PI_IP>/
-    depends_on: [app]
-    networks: [db_network]
+  redis:
+    image: redis:7.4-alpine
+    container_name: redis
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --maxmemory
+      - 32mb
+      - --maxmemory-policy
+      - noeviction
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+    networks:
+      - db_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
 
 volumes:
   pg_data:
