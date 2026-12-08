@@ -33,3 +33,6 @@ dev = [
 
 [tool.uv.workspace]
 members = ["src/auth"]
+
+[tool.uv]
+exclude-newer = "7 days"
