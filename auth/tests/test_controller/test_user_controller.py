@@ -37,21 +37,26 @@ def test_reset_bad_password(client, mock_user_service):
     assert response.status_code == 401
     assert "Old password for user john@example.com is incorrect" in response.json()['detail']
 
-@pytest.mark.parametrize('oldpassword,newpassword',[
-    ('','newpassword'),
-    ('oldpassword', ''),
-    ('    ', 'new_password'),
-    ('oldpassword', '  ')
+@pytest.mark.parametrize('oldpassword,newpassword,field,error_type',[
+    ('','newpassword','old_password','missing'),
+    ('oldpassword', '','new_password','missing'),
+    ('    ', 'new_password','old_password','validation'),
+    ('oldpassword', '  ','new_password','validation')
 ])
-def test_reset_password_empty_string(client, oldpassword, newpassword):
+def test_reset_password_empty_string(client, oldpassword, newpassword, field, error_type):
     response = client.post("/reset-password", data={
         "email": 'john@example.com',
         "old_password": oldpassword,
         "new_password": newpassword
         })
-    print(response.json())
+    error = response.json()["detail"]
     assert response.status_code == 422
-    assert "cannot be empty" in str(response.json()['detail'])
+    if error_type == 'validation':
+        assert "cannot be empty" in str(response.json()['detail'])
+    else:
+        assert error[0]['type'] == error_type
+        assert error[0]['loc'][-1] == field
+
 
 def test_get_access_token(client, mock_user_service):
     mock_user_service.get_access_token.return_value = SessionTokenResponse(

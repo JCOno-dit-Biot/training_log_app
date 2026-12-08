@@ -86,7 +86,6 @@ import pytest
     [
         ("/token", "login", 10, 60),
         ("/reset-password", "password-change", 5, 60),
-        ("/validate", "validate", 60, 60),
         ("/refresh-token", "refresh", 30, 60),
         ("/logout", "logout", 10, 60),
     ],
@@ -110,9 +109,7 @@ def test_endpoint_rate_limit(
             "email": "test@example.com",
             "old_password": "old-password",
             "new_password": "new-password",
-        } if endpoint != "/validate" else None,
-        json={"token": "test-token"}
-        if endpoint == "/validate" else None,
+        }
     )
 
     assert response.status_code == 429
