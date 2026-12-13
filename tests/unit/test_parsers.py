@@ -3,7 +3,7 @@ from src.parsers.runner_parser import parse_runner_from_row
 from src.parsers.activity_parser import parse_activity_from_row
 from src.parsers.weight_parser import parse_weight_from_row
 from src.parsers.analytic_parser import parse_weekly_stats, parse_dog_calendar, parse_summary_from_rows
-from src.models import Dog, DogWeightEntry
+from src.models import Dog, DogWeightEntry, LapType
 from src.models.analytics.weekly_stats import WeeklyStats, Trend
 from src.models.analytics.dog_calendar_day import DogCalendarDay
 from datetime import date, timedelta, datetime
@@ -51,22 +51,26 @@ def default_activity_row():
         "laps": [
             {
             "lap_number": 1,
+            "lap_type": "active",
             "speed": 21.0,
             "lap_distance": 1,
             "lap_time": timedelta(minutes=2, seconds=51)
             },
             {
             "lap_number": 2,
+            "lap_type": "active",
             "speed": 20.1,
             "lap_distance": 1,
             "lap_time": timedelta(minutes=2,seconds=59)
             },
             {
             "lap_number": 3,
+            "lap_type": "active",
             "speed": 19.8,
             "lap_distance": 1,
             "lap_time": timedelta(minutes=3, seconds=1)
-            }
+            },
+
         ]
     }
     return row
@@ -183,6 +187,22 @@ def test_activity_parser_with_weather(default_activity_row):
     assert activity.weather.temperature == 20.1
     assert activity.weather.humidity == 0.56
     assert activity.weather.condition =="sunny"
+
+def test_activity_parser_with_rest_lap(default_activity_row):
+    default_activity_row['laps'].append({
+        "lap_number": 4,
+        "lap_type": "rest",
+        "speed": 0,
+        "lap_distance": 0,
+        "lap_time": timedelta(minutes=2,seconds=30)
+    })
+    
+    print(default_activity_row)
+    activity = parse_activity_from_row(default_activity_row)
+    print(activity)
+    assert len(activity.laps) == 4
+    assert activity.laps[3].lap_type==LapType.rest
+    assert activity.laps[3].pace is None
 
 def test_parser_weather_with_valerror(default_activity_row):
     default_activity_row['condition'] =  "sunny"

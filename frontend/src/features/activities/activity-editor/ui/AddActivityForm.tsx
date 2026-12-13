@@ -396,7 +396,7 @@ export default function AddActivityForm({ onClose, onSuccess, initialData, initi
                   setFormData((prev) => ({
                     ...prev,
                     workout: checked,
-                    laps: checked ? [{ lap_number: 0, lap_distance: 0, lap_time: "" }] : [],
+                    laps: checked ? [{ lap_number: 0, lap_distance: -1, lap_time: "", lap_type: "active" }] : [],
                   }));
                 }}
               />
