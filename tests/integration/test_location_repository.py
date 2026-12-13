@@ -45,13 +45,13 @@ def test_get_all_with_search(location_repo, search, expected):
 def test_get_all_with_usage(location_repo):
     locations = location_repo.get_all_with_usage(kennel_id = 1)
     assert len(locations) == 2
-    assert locations[1].usage_count==3
+    assert locations[1].usage_count==4
     assert all([isinstance(location, LocationWithUsage) for location in locations])
 
 def test_get_all_with_usage_and_search(location_repo):
     locations = location_repo.get_all_with_usage(kennel_id = 1, search='Loop')
     assert len(locations) == 1
-    assert locations[0].usage_count==3
+    assert locations[0].usage_count==4
     assert all([isinstance(location, LocationWithUsage) for location in locations])
 
 
