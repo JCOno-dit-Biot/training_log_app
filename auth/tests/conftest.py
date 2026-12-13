@@ -7,6 +7,7 @@ from auth.server import app
 
 from auth.api.userController import user_controller_router
 from auth.services.userService import UserService
+from auth.services.rateLimiter import RateLimiter
 from auth.repositories.kennelRepository import KennelRepository
 from auth.repositories.userRepository import UserRepository
 from unittest.mock import MagicMock
@@ -47,13 +48,24 @@ def user_service(mock_user_repo, mock_kennel_repo):
     )
 
 @pytest.fixture
-def test_app(mock_user_service):
+def mock_rate_limiter():
+    limiter = MagicMock(spec=RateLimiter)
+    # ensure regular tests are passing, limiter returns True
+    limiter.check.return_value = (True, 60)
+    return limiter
+
+@pytest.fixture
+def test_app(mock_user_service, mock_rate_limiter):
     app = FastAPI()
     app.include_router(user_controller_router)
     app.dependency_overrides[UserService] = lambda: mock_user_service
+    app.state.rate_limiter = mock_rate_limiter
     return app
 
 @pytest.fixture
 def client(test_app):
-    return TestClient(test_app)
-
+    with TestClient(
+        test_app,
+        headers={"X-Client-IP": "192.0.2.1"},
+    ) as client:
+        yield client

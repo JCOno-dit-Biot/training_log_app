@@ -1,6 +1,6 @@
 # ---- Build the SPA ----
 # If your Pi is 32-bit and this fails, switch to: node:20-bullseye-slim
-FROM node:20-alpine AS build
+FROM node:26.12.1-alpine AS build
 WORKDIR /app
 COPY frontend/package*.json ./
 RUN npm ci
@@ -9,7 +9,7 @@ COPY frontend/. .
 RUN npm run build
 
 # ---- Serve with Nginx ----
-FROM nginx:1.27-alpine
+FROM nginx:1.30.7-alpine
 # Copy our Nginx config
 COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
 # Copy built assets

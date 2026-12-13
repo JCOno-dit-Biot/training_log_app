@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
@@ -12,6 +13,8 @@ from src.api.analytics_controller import router as analytics_router
 from src.api.location_controller import router as location_router
 from src.deps import verify_jwt
 
+is_dev = os.getenv("ENV") == "dev"
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     db_conn = get_connection()
@@ -19,7 +22,12 @@ async def lifespan(app: FastAPI):
     yield  # app runs
     db_conn.close()
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(
+    docs_url="/docs" if is_dev else None,
+    redoc_url="/redoc" if is_dev else None,
+    openapi_url="/openapi.json" if is_dev else None,
+    lifespan=lifespan
+    )
 
 # Allow requests from frontend dev server
 origins = [
