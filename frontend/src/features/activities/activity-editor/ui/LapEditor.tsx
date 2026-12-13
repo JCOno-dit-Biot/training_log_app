@@ -71,9 +71,9 @@ const LapEditor: React.FC<LapEditorProps> = ({ laps, setLaps }) => {
         <div></div>
 
         {/* Lap rows */}
-        {laps.map((lap, index) => (
+        {laps.sort((a, b) => a.lap_number - b.lap_number).map((lap, index) => (
           <React.Fragment key={index}>
-            <div className="flex h-[40px] items-center text-sm text-muted-foreground">Lap {index + 1}</div>
+            <div className="flex h-[40px] items-center text-sm text-muted-foreground">Lap {lap.lap_number + 1}</div>
 
             <Input
               type="number"

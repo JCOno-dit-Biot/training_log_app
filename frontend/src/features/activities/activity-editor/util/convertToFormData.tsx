@@ -61,6 +61,7 @@ export function convertToFormData(
       lap_number: lap.lap_number,
       lap_distance: lap.lap_distance,
       lap_time: lap.lap_time,
+      lap_type: lap.lap_type
     })),
   };
 }
@@ -88,6 +89,7 @@ export function activityToPayload(activity: Activity): ActivityPayload {
       lap_number: lap.lap_number,
       lap_distance: lap.lap_distance,
       lap_time: lap.lap_time,
+      lap_type: lap.lap_type
     })),
   };
 }
