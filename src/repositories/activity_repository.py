@@ -29,6 +29,7 @@ class activity_repository(abstract_repository):
                             a.*, 
                             r.name AS runner_name,
                             r.id AS runner_id,
+                            s.id AS sport_id,
                             s.name AS sport_name,
                             k.name AS kennel_name,
                             s.type AS sport_type,
@@ -78,7 +79,7 @@ class activity_repository(abstract_repository):
                         GROUP BY 
                         a.id, a.runner_id, a.sport_id, a.timestamp, a.location_id,
                         a.workout, a.speed, a.distance,
-                        r.name, r.id, s.name, s.type, k.name, k.id,
+                        r.name, r.id, s.id, s.name, s.type, k.name, k.id,
                         w.temperature, w.humidity, w.condition,
                         l.name
                         ORDER BY a.timestamp DESC
@@ -107,6 +108,7 @@ class activity_repository(abstract_repository):
                             a.*, 
                             r.name AS runner_name,
                             r.id AS runner_id,
+                            s.id AS sport_id,
                             s.name AS sport_name,
                             s.type AS sport_type,
                             k.name AS kennel_name,
@@ -156,7 +158,7 @@ class activity_repository(abstract_repository):
                         GROUP BY 
                         a.id, a.runner_id, a.sport_id, a.timestamp, a.location_id,
                         a.workout, a.speed, a.distance,
-                        r.name, r.id, s.name, s.type, k.name, k.id, w.temperature, w.humidity, w.condition, l.name
+                        r.name, r.id, s.id, s.name, s.type, k.name, k.id, w.temperature, w.humidity, w.condition, l.name
                     """
             cur.execute(query, (activity_id,))
             row = cur.fetchone()
