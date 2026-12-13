@@ -13,7 +13,6 @@ export function convertToFormData(
     phase: "before" | "after" | "recovery"
   ) => temps?.find((t) => t.phase === phase);
 
-
   return {
     timestamp: activity.timestamp,
     runner_id: activity.runner.id,
