@@ -372,17 +372,36 @@ class activity_repository(abstract_repository):
 
                 # Workout laps update
                 if laps:
-                    for lap in laps:
-                        lap=ActivityLaps(**lap)
-                        cur.execute("""
-                            UPDATE workout_laps 
-                            SET lap_time = %s,
-                                lap_distance = %s,
-                                speed = %s,
-                                lap_type = %s
-                            WHERE activity_id = %s AND lap_number = %s
-                        """, (lap.lap_time_delta, lap.lap_distance, lap.speed, lap.lap_type, activity_id, lap.lap_number,))
+                    laps = [ActivityLaps(**lap) for lap in laps]
 
+                    cur.executemany("""
+                        INSERT INTO workout_laps (
+                            activity_id,
+                            lap_number,
+                            lap_distance,
+                            lap_time,
+                            speed,
+                            lap_type
+                        )
+                        VALUES (
+                            %(activity_id)s,
+                            %(lap_number)s,
+                            %(lap_distance)s,
+                            %(lap_time_delta)s,
+                            %(speed)s,
+                            %(lap_type)s
+                        )
+                        ON CONFLICT (lap_number, activity_id)
+                        DO UPDATE SET
+                            lap_distance = EXCLUDED.lap_distance,
+                            lap_time = EXCLUDED.lap_time,
+                            speed = EXCLUDED.speed,
+                            lap_type = EXCLUDED.lap_type
+                    """, [
+                        {**lap.model_dump(), "activity_id": activity_id}
+                        for lap in laps
+                    ])                    
+                                    
                 # Weather update
                 if weather_value is not _weather_sentinel:
                     if weather_value is None:
