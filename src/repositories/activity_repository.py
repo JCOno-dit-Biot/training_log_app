@@ -370,10 +370,19 @@ class activity_repository(abstract_repository):
                 if set_clause:
                     cur.execute(query, values)
 
-                # Workout laps update
-                if laps:
+                # Workout laps update, check if lap is None,
+                # laps = [] means all laps have been deleted
+                if laps is not None:
                     laps = [ActivityLaps(**lap) for lap in laps]
 
+                    # delete existing laps
+                    cur.execute("""
+                        DELETE FROM workout_laps
+                        WHERE activity_id = %s
+                    """, (activity_id,))
+
+                if laps:
+    
                     cur.executemany("""
                         INSERT INTO workout_laps (
                             activity_id,
@@ -391,12 +400,6 @@ class activity_repository(abstract_repository):
                             %(speed)s,
                             %(lap_type)s
                         )
-                        ON CONFLICT (lap_number, activity_id)
-                        DO UPDATE SET
-                            lap_distance = EXCLUDED.lap_distance,
-                            lap_time = EXCLUDED.lap_time,
-                            speed = EXCLUDED.speed,
-                            lap_type = EXCLUDED.lap_type
                     """, [
                         {**lap.model_dump(), "activity_id": activity_id}
                         for lap in laps
