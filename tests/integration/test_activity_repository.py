@@ -308,7 +308,7 @@ def test_update_base_fields(activity_repo):
         assert result["speed"] == 12.0
 
 
-def test_update_laps(activity_repo):
+def test_update_existing_laps(activity_repo):
     fields = {
         "laps": [
             {
@@ -328,6 +328,74 @@ def test_update_laps(activity_repo):
         assert result["lap_distance"] == 1.5
         assert result["speed"] == 11.0
 
+def test_update_laps_append_new(activity_repo):
+    """
+    Change existing lap type and add a extra lap
+    """
+    fields = {
+            "laps": [
+                {
+                    "lap_number": 4,
+                    "lap_time": '03:00',
+                    "lap_distance": 1,
+                    "speed": 20,
+                    "lap_type": 'active'
+                }
+            ]
+        }
+    activity_repo.update(1, fields)
+    
+    with activity_repo._connection.cursor(cursor_factory=RealDictCursor) as cur:
+        cur.execute("SELECT lap_time, lap_distance, speed FROM workout_laps WHERE activity_id = 1")
+        results = cur.fetchall()
+        assert len(results) == 4
+        result = results[-1]
+        assert result["lap_time"] == timedelta(minutes=3)
+        assert result["lap_distance"] == 1
+        assert result["speed"] == 20.0
+
+
+def test_update_laps_insert_new(activity_repo):
+    """
+    Change existing lap type and add a extra lap
+    """
+    fields = {
+            "laps": [
+                {
+                    "lap_number": 4,
+                    "lap_time": '01:00',
+                    "lap_distance": 0,
+                    "speed": 0,
+                    "lap_type": 'rest'
+                },
+                # frontend send the diff between input and modified
+                # so it would return both the new lap and modified lap
+                {
+                    "lap_number": 5,
+                    "lap_time": '03:00',
+                    "lap_distance": 1,
+                    "speed": 20,
+                    "lap_type": 'active'
+                }
+            ]
+        }
+    activity_repo.update(1, fields)
+    
+    with activity_repo._connection.cursor(cursor_factory=RealDictCursor) as cur:
+        cur.execute("SELECT lap_time, lap_distance, speed, lap_type FROM workout_laps WHERE activity_id = 1")
+        results = cur.fetchall()
+        assert len(results) == 5
+        result = results[-1]
+        assert result["lap_time"] == timedelta(minutes=3)
+        assert result["lap_distance"] == 1
+        assert result["speed"] == 20.0
+
+        rest_lap=results[-2]
+        assert rest_lap["lap_type"] == 'rest'
+
+
+def test_update_delete_lap():
+    pass
 
 def test_update_weather(activity_repo):
     fields = {
