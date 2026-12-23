@@ -2,7 +2,7 @@
 # If your Pi is 32-bit and this fails, switch to: node:20-bullseye-slim
 FROM node:26.12.1-alpine AS build
 WORKDIR /app
-COPY frontend/package*.json ./
+COPY frontend/package*.json frontend/.npmrc ./
 RUN npm ci
 COPY frontend/. .
 # For Vite/React this creates "dist/"
