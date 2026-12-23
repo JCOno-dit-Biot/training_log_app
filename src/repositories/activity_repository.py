@@ -29,13 +29,14 @@ class activity_repository(abstract_repository):
                             a.*, 
                             r.name AS runner_name,
                             r.id AS runner_id,
+                            s.id AS sport_id,
                             s.name AS sport_name,
                             k.name AS kennel_name,
                             s.type AS sport_type,
                             k.id as kennel_id,
                             w.temperature, w.humidity, w.condition,
                             l.name AS location,
-                            COUNT(ac.id) as comment_count,
+                            COUNT(DISTINCT ac.id) as comment_count,
 
                             -- exist statement to indicate existing heat data
                             EXISTS (
@@ -61,7 +62,8 @@ class activity_repository(abstract_repository):
                                 'lap_number', wl.lap_number,
                                 'speed', wl.speed,
                                 'lap_time', wl.lap_time,
-                                'lap_distance', wl.lap_distance
+                                'lap_distance', wl.lap_distance,
+                                'lap_type',  wl.lap_type
                             )) FILTER (WHERE wl.id IS NOT NULL) AS laps
                         FROM activities a
                         JOIN runners r ON a.runner_id = r.id
@@ -77,7 +79,7 @@ class activity_repository(abstract_repository):
                         GROUP BY 
                         a.id, a.runner_id, a.sport_id, a.timestamp, a.location_id,
                         a.workout, a.speed, a.distance,
-                        r.name, r.id, s.name, s.type, k.name, k.id,
+                        r.name, r.id, s.id, s.name, s.type, k.name, k.id,
                         w.temperature, w.humidity, w.condition,
                         l.name
                         ORDER BY a.timestamp DESC
@@ -106,6 +108,7 @@ class activity_repository(abstract_repository):
                             a.*, 
                             r.name AS runner_name,
                             r.id AS runner_id,
+                            s.id AS sport_id,
                             s.name AS sport_name,
                             s.type AS sport_type,
                             k.name AS kennel_name,
@@ -138,7 +141,8 @@ class activity_repository(abstract_repository):
                                 'lap_number', wl.lap_number,
                                 'speed', wl.speed,
                                 'lap_time', wl.lap_time,
-                                'lap_distance', wl.lap_distance
+                                'lap_distance', wl.lap_distance,
+                                'lap_type',  wl.lap_type
                             )) FILTER (WHERE wl.id IS NOT NULL) AS laps
                         FROM activities a
                         JOIN runners r ON a.runner_id = r.id
@@ -154,7 +158,7 @@ class activity_repository(abstract_repository):
                         GROUP BY 
                         a.id, a.runner_id, a.sport_id, a.timestamp, a.location_id,
                         a.workout, a.speed, a.distance,
-                        r.name, r.id, s.name, s.type, k.name, k.id, w.temperature, w.humidity, w.condition, l.name
+                        r.name, r.id, s.id, s.name, s.type, k.name, k.id, w.temperature, w.humidity, w.condition, l.name
                     """
             cur.execute(query, (activity_id,))
             row = cur.fetchone()
@@ -295,9 +299,9 @@ class activity_repository(abstract_repository):
                 if len(activity.laps) > 0:
                     for lap in activity.laps:
                         cur.execute("""
-                            INSERT INTO workout_laps (activity_id, lap_number, lap_time, lap_distance, speed)
-                            VALUES (%s, %s, %s, %s, %s)
-                        """, (activity_id, lap.lap_number, lap.lap_time_delta, lap.lap_distance, lap.speed,))
+                            INSERT INTO workout_laps (activity_id, lap_number, lap_time, lap_distance, speed, lap_type)
+                            VALUES (%s, %s, %s, %s, %s, %s)
+                        """, (activity_id, lap.lap_number, lap.lap_time_delta, lap.lap_distance, lap.speed, lap.lap_type,))
 
                 if activity.weather is not None:
                     cur.execute("""
@@ -366,18 +370,41 @@ class activity_repository(abstract_repository):
                 if set_clause:
                     cur.execute(query, values)
 
-                # Workout laps update
-                if laps:
-                    for lap in laps:
-                        lap=ActivityLaps(**lap)
-                        cur.execute("""
-                            UPDATE workout_laps 
-                            SET lap_time = %s,
-                                lap_distance = %s,
-                                speed = %s
-                            WHERE activity_id = %s AND lap_number = %s
-                        """, (lap.lap_time_delta, lap.lap_distance, lap.speed, activity_id, lap.lap_number))
+                # Workout laps update, check if lap is None,
+                # laps = [] means all laps have been deleted
+                if laps is not None:
+                    laps = [ActivityLaps(**lap) for lap in laps]
 
+                    # delete existing laps
+                    cur.execute("""
+                        DELETE FROM workout_laps
+                        WHERE activity_id = %s
+                    """, (activity_id,))
+
+                if laps:
+    
+                    cur.executemany("""
+                        INSERT INTO workout_laps (
+                            activity_id,
+                            lap_number,
+                            lap_distance,
+                            lap_time,
+                            speed,
+                            lap_type
+                        )
+                        VALUES (
+                            %(activity_id)s,
+                            %(lap_number)s,
+                            %(lap_distance)s,
+                            %(lap_time_delta)s,
+                            %(speed)s,
+                            %(lap_type)s
+                        )
+                    """, [
+                        {**lap.model_dump(), "activity_id": activity_id}
+                        for lap in laps
+                    ])                    
+                                    
                 # Weather update
                 if weather_value is not _weather_sentinel:
                     if weather_value is None:

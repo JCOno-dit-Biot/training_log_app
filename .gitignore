@@ -132,13 +132,18 @@ data/
 secret/
 *.csv
 
+# exclude notebooks for now
+**/*.ipynb
+
 #certificates/keys
 *.pem
 
 #connect bash
+frontend/*.sh
 connect.sh
 sync_vm.sh
 copy-db-backups.sh
+frontend/build-frontend.sh
 
 # Environments
 config/
@@ -147,6 +152,8 @@ config/
 .env.*
 .venv
 env/
+**/__pycache__/
+**/*.pyc
 venv/
 ENV/
 env.bak/

@@ -1,12 +1,45 @@
 import pytest
 from src.repositories.activity_repository import activity_repository
 from src.models.common import ActivityQueryFilters
+from src.models.activity import ActivityLaps, LapType
 from datetime import date, timezone, datetime, timedelta
 from psycopg2.extras import RealDictCursor
 
 @pytest.fixture
 def activity_repo(test_db_conn):
     return activity_repository(test_db_conn)
+
+### Helper functions
+def get_laps(activity_repo, activity_id=1):
+    with activity_repo._connection.cursor(
+        cursor_factory=RealDictCursor
+    ) as cur:
+        cur.execute("""
+            SELECT lap_number, lap_time, lap_distance, speed, lap_type
+            FROM workout_laps
+            WHERE activity_id = %s
+            ORDER BY lap_number
+        """, (activity_id,))
+
+        return cur.fetchall()
+
+
+def get_laps_payload(activity_repo):
+    laps = get_laps(activity_repo)
+
+    return [
+        {
+            **lap,
+            "lap_time": format_lap_time(lap["lap_time"])
+        }
+        for lap in laps
+    ]
+
+
+def format_lap_time(value):
+    minutes, seconds = divmod(int(value.total_seconds()), 60)
+    return f"{minutes:02d}:{seconds:02d}"
+
 
 def test_get_by_id(activity_repo):
     activity = activity_repo.get_by_id(1)
@@ -177,6 +210,50 @@ def test_create_activity(test_activity_create, activity_repo):
         assert weather[3] == 0.85
         assert weather[4] == "rainy"
 
+def test_create_activity_with_rest_laps(test_activity_create, activity_repo):
+
+    rest_laps = test_activity_create.laps.copy()
+
+
+    rest_laps.insert(1, 
+                    ActivityLaps(
+                        lap_number = 4,
+                        lap_type=LapType.rest,
+                        lap_distance = 0,
+                        lap_time = "2:30",
+                        lap_time_delta=timedelta(minutes = 2, seconds = 30)
+                    )
+    )
+
+    test_activity_create.laps = rest_laps
+
+    id = activity_repo.create(test_activity_create)
+    assert id == 12
+    with activity_repo._connection.cursor() as cur:
+        cur.execute("""SELECT * FROM activities WHERE id = %s""", (id,))
+        activity = cur.fetchone()
+        assert activity[0] == id
+        assert activity[3] == datetime(2025, 4, 1, 9, 30, tzinfo=timezone.utc)
+
+        cur.execute("""SELECT * FROM workout_laps WHERE activity_id = %s""", (id,))
+        laps = cur.fetchall()
+        assert len(laps) == 4
+        assert laps[1][-1] == LapType.rest
+        assert laps[1][-2] == 0
+
+        cur.execute("""SELECT * FROM activity_dogs WHERE activity_id = %s""", (id,))
+        dogs =  cur.fetchall()
+        assert len(dogs) == 2
+
+        cur.execute("""SELECT * FROM weather_entries WHERE activity_id = %s""", (id,))
+        weather = cur.fetchone()
+        assert weather is not None
+        assert weather[1] == 12
+        assert weather[2] == 9.5
+        assert weather[3] == 0.85
+        assert weather[4] == "rainy"
+
+
 def test_create_activity_with_temps(test_activity_create_with_temperature_measurements, activity_repo):
     id = activity_repo.create(test_activity_create_with_temperature_measurements)
     assert id is not None
@@ -263,26 +340,111 @@ def test_update_base_fields(activity_repo):
         assert result["speed"] == 12.0
 
 
-def test_update_laps(activity_repo):
+def test_update_existing_laps(activity_repo):
+    laps = get_laps_payload(activity_repo)
+
+    laps[0].update({
+        "lap_time": "06:00",
+        "lap_distance": 1.5,
+        "speed": 11.0
+    })
+    activity_repo.update(1, {"laps": laps})
+
+    results = get_laps(activity_repo)
+
+    assert len(results) == 3
+
+    result = results[0]
+
+    assert result["lap_time"] == timedelta(minutes=6)
+    assert result["lap_distance"] == 1.5
+    assert result["speed"] == 11.0
+
+def test_update_laps_append_new(activity_repo):
+    laps = get_laps_payload(activity_repo)
+
+    laps.append({
+        "lap_number": 4,
+        "lap_time": "03:00",
+        "lap_distance": 1,
+        "speed": 20,
+        "lap_type": "active"
+    })
+
+    activity_repo.update(1, {"laps": laps})
+
+    results = get_laps(activity_repo)
+
+    assert len(results) == 4
+
+    result = results[-1]
+
+    assert result["lap_number"] == 4
+    assert result["lap_time"] == timedelta(minutes=3)
+    assert result["lap_distance"] == 1
+    assert result["speed"] == 20.0
+
+
+def test_update_laps_insert_new(activity_repo):
+    laps = get_laps_payload(activity_repo)
+
+    laps.insert(1, {
+        "lap_time": "01:00",
+        "lap_distance": 0,
+        "speed": 0,
+        "lap_type": "rest"
+    })
+
+    for i, lap in enumerate(laps, start=1):
+        lap["lap_number"] = i
+
+    activity_repo.update(1, {"laps": laps})
+
+    results = get_laps(activity_repo)
+
+    assert len(results) == 5
+    assert [lap["lap_number"] for lap in results] == [1, 2, 3, 4, 5]
+
+    rest_lap = results[1]
+
+    assert rest_lap["lap_type"] == "rest"
+    assert rest_lap["lap_time"] == timedelta(minutes=1)
+    assert rest_lap["lap_distance"] == 0
+
+def test_update_delete_single_lap(activity_repo):
+    laps = get_laps_payload(activity_repo)
+
+    laps.pop(1)
+
+    for i, lap in enumerate(laps, start=1):
+        lap["lap_number"] = i
+
+    activity_repo.update(1, {"laps": laps})
+
+    assert get_laps_payload(activity_repo) == laps
+    assert len(get_laps(activity_repo)) == 4
+
+def test_update_laps_rollback(activity_repo):
+    original_laps = get_laps(activity_repo)
+    assert len(original_laps) > 0
+
+    lap = get_laps_payload(activity_repo)[0]
+
     fields = {
-        "laps": [
-            {
-                "lap_number": 1,
-                "lap_time": '06:00',
-                "lap_distance": 1.5,
-                "speed": 11.0
-            }
-        ]
+        "laps": [lap.copy(), lap.copy()]
     }
-    activity_repo.update(1, fields)
 
-    with activity_repo._connection.cursor(cursor_factory=RealDictCursor) as cur:
-        cur.execute("SELECT lap_time, lap_distance, speed FROM workout_laps WHERE activity_id = 1 AND lap_number = 1")
-        result = cur.fetchone()
-        assert result["lap_time"] == timedelta(minutes=6)
-        assert result["lap_distance"] == 1.5
-        assert result["speed"] == 11.0
+    # leverage the unique constraint
+    # delete will happen first but insert will fail
+    result = activity_repo.update(1, fields)
 
+    assert result is False
+    assert get_laps(activity_repo) == original_laps
+
+def test_update_delete_all_laps(activity_repo):
+    activity_repo.update(1, {"laps": []})
+
+    assert get_laps(activity_repo) == []
 
 def test_update_weather(activity_repo):
     fields = {

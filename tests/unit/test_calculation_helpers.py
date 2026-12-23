@@ -32,6 +32,8 @@ def test_speed_to_pace():
     speed=10.90
     pace_string=ch.calculate_pace_from_speed(speed)
     assert pace_string == "05:30"
+    pace_none = ch.calculate_pace_from_speed(0)
+    assert pace_none is None
 
 def test_wrong_type_speed():
     speed = "too fast"

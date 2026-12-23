@@ -58,16 +58,23 @@ def calculate_pace_from_speed(speed):
     :return: Pace in 'MM:SS' format
     :raises TypeError: If the input speed is not a float
     """
+
+    if not isinstance(speed, (int, float)):
+        raise TypeError("speed must be a flaot")
+
+    if speed <= 0:
+        return None
     
-    if isinstance(speed, float):
-        time_in_sec=c.SEC_IN_HOUR/speed
-        pace_minutes=int(time_in_sec // c.MIN_TO_SEC)
-        pace_second=int(time_in_sec % c.MIN_TO_SEC)
-        pace_timedelta=timedelta(minutes=pace_minutes,seconds=pace_second)
-       
-        return ":".join(str(pace_timedelta).split(":")[1:])
-    else:
-        raise TypeError("speed must be a float")
+    time_in_sec = c.SEC_IN_HOUR / speed
+    pace_minutes = int(time_in_sec // c.MIN_TO_SEC)
+    pace_seconds = int(time_in_sec % c.MIN_TO_SEC)
+
+    pace_timedelta = timedelta(
+        minutes=pace_minutes,
+        seconds=pace_seconds,
+    )
+
+    return ":".join(str(pace_timedelta).split(":")[1:])
 
         
 def calculate_speed_from_time_distance(distance: float, time: str):

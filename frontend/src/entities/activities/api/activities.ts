@@ -50,7 +50,6 @@ export const postActivity = async (formData: ActivityPayload): Promise<number> =
   const payload = {
     ...formData,
   };
-  console.log(payload);
   const response = await axios.post('/activities', payload);
   return response.data.id;
 };

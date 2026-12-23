@@ -17,7 +17,8 @@ def parse_activity_from_row(row: dict) -> Dog:
                 lap_number=lap['lap_number'],
                 speed=lap['speed'],
                 lap_distance=lap['lap_distance'],
-                lap_time_delta=lap['lap_time']
+                lap_time_delta=lap['lap_time'],
+                lap_type=lap['lap_type']
             ))
 
     #there should always be at least one dog
@@ -40,7 +41,7 @@ def parse_activity_from_row(row: dict) -> Dog:
     return Activity(
         id=row['id'],
         timestamp=row['timestamp'],
-        sport=Sport(name = row['sport_name'], type=SportType(row['sport_type'])),
+        sport=Sport(id = row.get('sport_id'), name = row['sport_name'], type=SportType(row['sport_type'])),
         runner=Runner(name=row['runner_name'], id = row["runner_id"]),
         weather = weather,
         location = Location(id = row['location_id'], name = row['location']),

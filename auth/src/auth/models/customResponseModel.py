@@ -1,6 +1,8 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional, Any
 
+class ValidateTokenRequest(BaseModel):
+    token: str = Field(min_length=1, max_length=8192)
 
 class CustomResponseModel (BaseModel):
     status_code: int

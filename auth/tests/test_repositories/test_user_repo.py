@@ -187,8 +187,8 @@ def test_authenticate_user_no_user(user_repo):
     expire = datetime.now(timezone.utc) + expires_delta
     data.update({'exp': expire})
     encoded_jwt = jwt.encode(data, os.getenv("SECRET_KEY"), algorithm = os.getenv("ALGORITHM"))
-    user_dict = user_repo.authenticate_user(encoded_jwt)
-    assert user_dict == None
+    with pytest.raises(TokenDecodeError):
+        user_repo.authenticate_user(encoded_jwt)
 
 def test_authenticate_user_expired_token(user_repo):
     data = {'sub': 'john.doe@domain.com', 'kennel_id': 1, 'user_id':2}

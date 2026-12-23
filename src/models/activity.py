@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field, field_validator, model_validator
+from enum import Enum
 from datetime import datetime, timedelta
 from typing import Optional, List, Literal
 from .runner import Runner
@@ -43,9 +44,13 @@ class Activity(BaseModel):
             raise ValueError(f"Laps cannot be None or an empty list if Workout is set to True")
         return self
 
-    
+class LapType(str, Enum):
+    active = 'active'
+    rest = 'rest'
+
 class ActivityLaps(BaseModel):
     lap_number: int
+    lap_type: Optional[LapType] = 'active'
     lap_distance: float
     lap_time: Optional[str] = None
     lap_time_delta: Optional[timedelta] = None
