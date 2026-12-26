@@ -6,8 +6,10 @@ export interface summaryDogRow {
     total_distance_km: number;
     total_duration_hours: number;
     avg_frequency_per_week: number;
-    avg_rating: number;
+    avg_rating: number | null;
     time_since_last_training: number;
+    session_count: number;
+    rated_session_count: number;
 }
 
 export interface summaryRow {
@@ -17,6 +19,16 @@ export interface summaryRow {
     avg_rating: number;
     per_dog: summaryDogRow[];
     time_since_last_training: number;
+    session_count: number;
+}
+
+export interface DogDailyActivity {
+    date: string;
+    distance_km: number;
+    duration_hours: number;
+    session_count: number;
+    rated_session_count: number;
+    avg_rating: number | null;
 }
 
 export interface WeeklyMileageRow {
