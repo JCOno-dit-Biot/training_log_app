@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { AnalyticsHeader } from "@/features/analytics/ui/AnalyticsHeader";
-import DogSnapshotTab from "@/features/analytics/ui/tabs/DogSnapshotTab";
+import DogSnapshotTab from "@/features/analytics/ui/tabs/DogSnapshotTab/DogSnapshotTab";
 import DogTrainingLoadTab from "@/features/analytics/ui/tabs/DogTrainingLoadTab";
 import { DateRangeProvider } from "@/features/dateRangeFilter/model/DateRangeProvider";
 import { useDogs } from "@/features/dogs/model/useDogs";
@@ -23,6 +24,8 @@ function capitalizeFirstLetter(str: string | undefined) {
 
 function DogAnalyticsPageInner() {
 
+    const [activeTab, setActiveTab] = useState("snapshot");
+
     const activeSecondary =
         "data-[state=active]:bg-secondary data-[state=active]:text-secondary-foreground data-[state=active]:shadow-none"
 
@@ -42,9 +45,10 @@ function DogAnalyticsPageInner() {
                     { label: crumbsLabel ?? "Dog" },
                 ]}
                 scopeLabel="Dog"
+                showDateRangePicker={activeTab !== "snapshot"}
             />
 
-            <Tabs defaultValue="training-load" className="w-full">
+            <Tabs defaultValue="snapshot" className="w-full">
                 <TabsList>
                     <TabsTrigger className={`${activeSecondary}`} value="snapshot">Snapshot</TabsTrigger>
                     <TabsTrigger className={`${activeSecondary}`} value="training-load">Training Load</TabsTrigger>
