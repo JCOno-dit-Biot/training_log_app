@@ -1,7 +1,17 @@
 from typing import List, Optional
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from psycopg2.extras import RealDictCursor
-from src.models.analytics import WeeklyStats, AnalyticSummary, DogCalendarDay, LocationHeatPoint, SportCount, WeeklyDogDistance, WeeklyDogTrend, SportStats
+from src.models.analytics import( 
+    WeeklyStats,
+    AnalyticSummary,
+    DogCalendarDay,
+    DogDailyActivity,
+    LocationHeatPoint,
+    SportCount,
+    WeeklyDogDistance,
+    WeeklyDogTrend,
+    SportStats
+)
 from src.models import Filter
 from src.parsers.analytic_parser import parse_weekly_stats, parse_dog_calendar, parse_summary_from_rows
 from src.utils.db import build_time_window_clause
@@ -180,9 +190,21 @@ class analytics_repository():
                         ad.dog_id          AS dog_id,
                         d.name        AS name,
                         COALESCE(SUM(NULLIF(a.distance, 'NaN'::float8)),0)                AS total_distance_km,
-                        COALESCE(SUM(NULLIF(a.distance, 'NaN'::float8)/NULLIF(NULLIF(a.speed, 'NaN'::float8), 0)),0) AS total_duration_hours,
-                        COUNT(*)                          AS session_count,
-                        COALESCE(SUM(ad.rating), 0)        AS rating_sum,
+                        COALESCE(
+                            SUM(
+                                NULLIF(a.distance, 'NaN'::float8)
+                                / NULLIF(NULLIF(a.speed, 'NaN'::float8), 0)
+                            ) FILTER (WHERE a.speed > 0),
+                            0
+                        ) AS total_duration_hours,
+                        COUNT(*) AS session_count,
+                        COUNT(
+                            NULLIF(ad.rating, 'NaN'::float8)
+                        ) AS rated_session_count,
+                        COALESCE(
+                            SUM(NULLIF(ad.rating, 'NaN'::float8)),
+                            0
+                        ) AS rating_sum,
                         MIN(a.timestamp) AS min_date, -- Needed for freq calc in case user does not specify time range
                         MAX(a.timestamp) AS max_date
                         FROM activities a
@@ -190,8 +212,6 @@ class analytics_repository():
                         JOIN dogs d ON d.id = ad.dog_id
                         JOIN kennels k ON d.kennel_id = k.id
                         WHERE kennel_id = %s
-                        AND a.speed IS NOT NULL 
-                        AND a.speed > 0
                         AND {where_clause}
                         GROUP BY ad.dog_id, d.name;
                     """
@@ -200,14 +220,8 @@ class analytics_repository():
             rows = cur.fetchall()
 
             
-            if len(rows) == 0 or rows is None:
-                    return AnalyticSummary(
-                        total_distance_km=0,
-                        total_duration_hours=0,
-                        avg_rating=0,
-                        avg_frequency_per_week=0,
-                        per_dog = []
-                    )
+            if not rows:
+                return parse_summary_from_rows([], weeks=1.0)
             
             if filters.start_date and filters.end_date:
                 min_d, max_d = filters.start_date, filters.end_date
@@ -219,6 +233,59 @@ class analytics_repository():
 
             return parse_summary_from_rows(rows, weeks)
 
+    def get_dog_daily_activity(
+        self,
+        filters: Filter,
+        kennel_id: int,
+        dog_id: int,
+    ) -> list[DogDailyActivity]:
+
+        where_clause, values = build_time_window_clause(
+            filters, "a", "timestamp"
+        )
+
+        with self._connection.cursor(cursor_factory=RealDictCursor) as cur:
+            query = f"""
+                SELECT
+                    a.timestamp::date AS date,
+                    COALESCE(
+                        SUM(NULLIF(a.distance, 'NaN'::float8)),
+                        0
+                    ) AS distance_km,
+                    COALESCE(
+                        SUM(
+                            CASE WHEN a.speed > 0 THEN
+                                NULLIF(a.distance, 'NaN'::float8)
+                                / NULLIF(a.speed, 'NaN'::float8)
+                            END
+                        ),
+                        0
+                    ) AS duration_hours,
+                    COUNT(*) AS session_count,
+                    COUNT(
+                        NULLIF(ad.rating, 'NaN'::float8)
+                    ) AS rated_session_count,
+                    AVG(
+                        NULLIF(ad.rating, 'NaN'::float8)
+                    ) AS avg_rating
+                FROM activities a
+                JOIN activity_dogs ad ON ad.activity_id = a.id
+                JOIN dogs d ON d.id = ad.dog_id
+                WHERE d.kennel_id = %s
+                AND d.id = %s
+                AND {where_clause}
+                GROUP BY a.timestamp::date
+                ORDER BY date;
+            """
+
+            cur.execute(
+                query,
+                [kennel_id, dog_id, *values]
+            )
+
+            rows = cur.fetchall()
+
+        return [DogDailyActivity(**row) for row in rows]
 
     def get_activity_heat_map(self, filters: Filter, kennel_id: int) -> list[LocationHeatPoint]:
 
