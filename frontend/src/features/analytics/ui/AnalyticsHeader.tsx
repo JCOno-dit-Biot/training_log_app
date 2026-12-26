@@ -17,11 +17,13 @@ type AnalyticsCrumb = {
 type AnalyticsHeaderProps = {
   crumbs: AnalyticsCrumb[];
   scopeLabel?: string;
+  showDateRangePicker?: boolean;
 };
 
 export function AnalyticsHeader({
   crumbs,
   scopeLabel,
+  showDateRangePicker
 }: AnalyticsHeaderProps) {
   const { range } = useDateRange();
 
@@ -65,9 +67,9 @@ export function AnalyticsHeader({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      {showDateRangePicker && (
         <DateRangeControl />
-      </div>
+      )}
     </div>
   );
 }

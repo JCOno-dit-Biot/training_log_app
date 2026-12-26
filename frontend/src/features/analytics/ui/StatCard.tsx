@@ -47,7 +47,7 @@ export function InlineTrend({
             className={cn(
                 'inline-flex items-center gap-1 text-sm font-medium',
                 intent === 'neutral' && 'text-muted-foreground',
-                intent === 'positive-up' && isUp && 'text-green-600',
+                intent === 'positive-up' && isUp && 'text-primary',
                 intent === 'positive-up' && isDown && 'text-red-600',
                 className
             )}
@@ -101,7 +101,9 @@ export function StatCard({
     subtitle,
     right,
     loading,
-    compact
+    compact,
+    layout = "inline",
+    surface = "card"
 }: {
     title: string;
     value: React.ReactNode;
@@ -109,47 +111,73 @@ export function StatCard({
     right?: React.ReactNode; // e.g. delta pill
     loading?: boolean;
     compact?: boolean;
+    layout?: "inline" | "stacked";
+    surface?: "card" | "plain"
 }) {
-    const displayValue = React.useMemo(() => {
-        if (loading) {
-            return (
-                <span className="inline-flex items-center gap-2 text-muted-foreground">
-                    <Spinner size={16} />
-                </span>
-            );
-        }
-        return value
-    }, [loading, value]);
+    const stacked = layout === "stacked";
+
     return (
         <div
             className={cn(
-                'bg-card rounded-md border border-neutral-500',
-                compact ? 'p-3' : 'p-4'
+                "h-full",
+                surface === "card"
+                    ? cn(
+                        "bg-card rounded-xl border border-neutral-500/15",
+                        compact ? "p-3" : "p-4"
+                    )
+                    : "bg-transparent"
             )}
         >
-            <div className="flex items-start justify-between gap-3">
+            <div
+                className={cn(
+                    "flex gap-3",
+                    stacked
+                        ? "flex-col"
+                        : "items-start justify-between"
+                )}
+            >
                 <div className="min-w-0">
-                    <div className={cn('text-muted-foreground', compact ? 'text-xs' : 'text-sm')}>
+
+                    <div className={cn(
+                        "text-muted-foreground font-medium",
+                        compact ? "text-xs" : "text-sm"
+                    )}>
                         {title}
                     </div>
 
-                    <div
-                        className={cn(
-                            'font-semibold leading-none',
-                            compact ? 'mt-1 text-xl' : 'mt-2 text-2xl'
-                        )}
-                    >
-                        {displayValue}
+                    <div className={cn(
+                        "font-semibold text-primary leading-tight tabular-nums mt-1.5",
+                        compact ? "text-xl" : "text-2xl"
+                    )}>
+                        {loading ? (
+                            <Spinner size={16} />
+                        ) : value}
                     </div>
 
-                    {subtitle ? (
-                        <div className={cn('text-muted-foreground', compact ? 'mt-1 text-xs' : 'mt-2 text-sm')}>
+                    {!stacked && subtitle && (
+                        <div className="mt-2 text-sm text-muted-foreground">
                             {subtitle}
                         </div>
-                    ) : null}
+                    )}
                 </div>
 
-                {right ? <div className="shrink-0">{right}</div> : null}
+                {stacked ? (
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-h-5">
+                        {!loading && right}
+
+                        {!loading && subtitle && (
+                            <span className="text-xs text-muted-foreground">
+                                {subtitle}
+                            </span>
+                        )}
+                    </div>
+                ) : (
+                    !loading && right && (
+                        <div className="shrink-0">
+                            {right}
+                        </div>
+                    )
+                )}
             </div>
         </div>
     );
