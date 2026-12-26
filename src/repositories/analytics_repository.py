@@ -131,7 +131,16 @@ class analytics_repository():
                         COALESCE(SUM(NULLIF(a.distance, 'NaN'::float8)),0) AS weekly_distance_km,
                         AVG(NULLIF(ad.rating,'NaN'::float8)) AS avg_rating,
                         AVG(NULLIF(a.speed,'NaN'::float8)) AS avg_speed,
-                        COUNT(*) AS activity_count
+                        COUNT(*) AS activity_count,
+                        AVG(
+                            NULLIF(a.distance, 'NaN'::float8)
+                        ) AS avg_distance_km,
+                        AVG(
+                            NULLIF(a.distance, 'NaN'::float8)
+                            / NULLIF(NULLIF(a.speed, 'NaN'::float8), 0)
+                        ) FILTER (
+                            WHERE a.speed > 0
+                        ) AS avg_duration_hours
                     FROM activities a
                     JOIN activity_dogs ad ON ad.activity_id = a.id
                     JOIN dogs d           ON d.id = ad.dog_id
@@ -378,7 +387,27 @@ class analytics_repository():
                         SUM(NULLIF(a.distance, 'NaN'::float8)) AS total_distance,
                         AVG(NULLIF(ad.rating,'NaN'::float8)) AS avg_rating,
                         AVG(NULLIF(a.speed,'NaN'::float8)) AS avg_speed,
-                        COUNT(*) AS activity_count
+                        COUNT(*) AS activity_count,
+                        AVG(
+                            NULLIF(a.distance, 'NaN'::float8)
+                        ) AS avg_distance_km,
+                        MAX(
+                            NULLIF(a.distance, 'NaN'::float8)
+                        ) AS max_distance_km,
+                        SUM(
+                            NULLIF(a.distance, 'NaN'::float8)
+                            / NULLIF(NULLIF(a.speed, 'NaN'::float8), 0)
+                        ) FILTER (
+                            WHERE a.speed > 0
+                        ) AS total_duration_hours,
+                        AVG(
+                            NULLIF(a.distance, 'NaN'::float8)
+                            / NULLIF(NULLIF(a.speed, 'NaN'::float8), 0)
+                        ) FILTER (
+                            WHERE a.speed > 0
+                        ) AS avg_duration_hours,
+
+                        MAX(a.timestamp) AS last_activity_at
                     FROM activities a
                     JOIN sports s on a.sport_id = s.id
                     JOIN activity_dogs ad ON ad.activity_id = a.id

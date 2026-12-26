@@ -61,6 +61,8 @@ class WeeklyDogTrend(BaseModel):
     avg_rating: Optional[float] = None
     avg_speed: Optional[float] = None
     activity_count: int = 0
+    avg_distance_km: float | None
+    avg_duration_hours: float | None
 
     @model_validator(mode="after")
     def calculate_pace_if_pace_mode(self):
