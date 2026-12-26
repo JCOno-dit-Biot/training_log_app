@@ -55,13 +55,19 @@ export interface SportStatRow {
     dog_id: number;
     sport_name: string;
     sport_id: number;
-    sport_type: string;
+    sport_type: SportType;
     display_mode: "pace" | "speed";
     total_distance?: number;
     avg_rating?: number;
     avg_speed?: number;
     avg_pace?: string;
     activity_count: number;
+
+    avg_distance_km: number | null;
+    max_distance_km: number | null;
+    total_duration_hours: number | null;
+    avg_duration_hours: number | null;
+    last_activity_at: string;
 }
 
 export interface WeeklyTrendRow {
@@ -74,6 +80,8 @@ export interface WeeklyTrendRow {
     avg_speed: number | null;
     avg_pace: string | null;
     activity_count: number;
+    avg_distance_km: number | null;
+    avg_duration_hours: number | null;
 }
 
 export type TrainingStripActivity = {

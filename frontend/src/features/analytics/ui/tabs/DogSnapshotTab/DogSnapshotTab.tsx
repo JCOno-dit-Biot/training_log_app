@@ -1,14 +1,17 @@
 import { useMemo } from "react";
+import { format, parseISO, subDays } from "date-fns";
 
 import {
     getHeatmapRange
 } from "@/features/analytics/utils/getHeatmapRange";
 import { getSnapshotRanges } from "@/features/dateRangeFilter/utils/getSnapshotRanges";
 
-import { useDogDailyActivity, useWeeklySummary } from "../../../model";
+import { useDogDailyActivity, useDogSportStats, useDogWeeklyTrends, useWeeklySummary } from "../../../model";
 import { computeMetricTrend } from "../../../utils/computeMetricTrend";
 import { InlineDelta, InlineTrend, StatCard } from "../../StatCard";
 
+import { DogSportDistribution } from "./DogSportDistribution";
+import DogSportProfile from "./DogSportProfile";
 import DogTrainingHeatmap from "./DogTrainingHeatmap";
 
 function formatDuration(hours: number): string {
@@ -30,8 +33,18 @@ export default function DogSnapshotTab({
         []
     );
 
-    console.log(snapshotRanges)
     const today = snapshotRanges.current.endDate;
+
+    const sportProfileRange = useMemo(
+        () => ({
+            startDate: format(
+                subDays(parseISO(today), 27),
+                "yyyy-MM-dd"
+            ),
+            endDate: today,
+        }),
+        [today]
+    );
 
     const heatmapRange = useMemo(
         () => getHeatmapRange(today),
@@ -92,6 +105,16 @@ export default function DogSnapshotTab({
     const summaryError =
         current.isError || baseline.isError;
 
+    const sportStats = useDogSportStats(
+        sportProfileRange,
+        dogId
+    );
+
+    const weeklyTrends = useDogWeeklyTrends(
+        sportProfileRange,
+        dogId
+    );
+
     return (
         <div className="space-y-6">
 
@@ -113,7 +136,7 @@ export default function DogSnapshotTab({
                 </div>
 
                 {/* Training summary */}
-                <section className="h-full min-w-0 rounded-xl border border-neutral-500 bg-card p-5 space-y-5">
+                <section className="h-full min-w-0 rounded-xl bg-card p-5 space-y-5">
 
                     <div>
                         <h3 className="text-lg font-semibold">
@@ -215,7 +238,40 @@ export default function DogSnapshotTab({
 
             </div>
 
-            {/* Sport profile and distribution will go here */}
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+
+                {sportStats.isError ? (
+                    <p className="text-sm text-muted-foreground">
+                        Unable to load sport statistics.
+                    </p>
+                ) : (
+                    <>
+                        <div className="xl:col-span-2 min-w-0">
+
+                            <DogSportProfile
+                                sports={sportStats.data ?? []}
+                                today={today}
+                                loading={sportStats.isLoading}
+                                weeklyTrends={weeklyTrends.data ?? []}
+                                range={sportProfileRange}
+                                trendsLoading={weeklyTrends.isLoading}
+                                trendsError={weeklyTrends.isError}
+                            />
+
+                        </div>
+
+                        <div className="min-w-0">
+
+                            <DogSportDistribution
+                                sports={sportStats.data ?? []}
+                                loading={sportStats.isLoading}
+                            />
+
+                        </div>
+                    </>
+                )}
+
+            </div>
 
         </div>
     );

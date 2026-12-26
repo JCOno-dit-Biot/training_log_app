@@ -73,7 +73,7 @@ export default function DogTrainingHeatmap({
     }, [weeks, startDate]);
 
     return (
-        <div className="h-full rounded-xl border border-neutral-500 bg-card p-4 space-y-4">
+        <div className="h-full rounded-xl bg-card p-4 space-y-4">
 
             <div className="flex items-center justify-between">
                 <h3 className="font-semibold">
