@@ -6,8 +6,9 @@ from fastapi_utils.cbv import cbv
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from pydantic import ValidationError
 from jwt.exceptions import PyJWTError
+from redis.exceptions import RedisError
 from auth.services.userService import UserService
-from auth.dependencies.rateLimit import rate_limit
+from auth.dependencies.rateLimit import rate_limit, login_account_limit, password_change_account_limit
 
 from auth.models.user import UsersIn, Users
 from auth.models.customException import CustomValidationException, TokenDecodeError
@@ -29,7 +30,10 @@ class UserController:
         "/reset-password",
         response_model=CustomResponseModel,
         status_code=status.HTTP_200_OK,
-        dependencies=[Depends(rate_limit("password-change", 5, 60))]
+        dependencies=[
+            Depends(rate_limit("password-change", 5, 60)),
+            Depends(password_change_account_limit),
+        ],
     )
     def reset_password(self, email: str = Form(...), old_password: str = Form(...), new_password: str = Form(...)):
         '''
@@ -64,6 +68,13 @@ class UserController:
                     )
         except HTTPException: 
             raise
+        except RedisError:
+            logger.exception("Rate limiter unavailable")
+
+            raise HTTPException(
+                status_code=503,
+                detail="Authentication temporarily unavailable",
+            )
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e)) 
 
@@ -71,7 +82,10 @@ class UserController:
         "/token",
         response_model=SessionTokenResponse,
         status_code = 201,
-        dependencies=[Depends(rate_limit("login", 10, 60))]
+        dependencies=[
+            Depends(rate_limit("login", 10, 60)),
+            Depends(login_account_limit),
+        ],
     )
     def get_token(self, response: Response, form_data: OAuth2PasswordRequestForm = Depends()):
         ''' 
@@ -112,6 +126,13 @@ class UserController:
             raise HTTPException(status_code=401, detail = "Error during token registration process, token expired or invalid")         
         except HTTPException: 
             raise
+        except RedisError:
+            logger.exception("Rate limiter unavailable")
+
+            raise HTTPException(
+                status_code=503,
+                detail="Authentication temporarily unavailable",
+            )
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e)) 
     
