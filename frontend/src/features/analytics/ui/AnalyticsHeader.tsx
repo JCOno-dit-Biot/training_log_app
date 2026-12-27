@@ -23,7 +23,7 @@ type AnalyticsHeaderProps = {
 export function AnalyticsHeader({
   crumbs,
   scopeLabel,
-  showDateRangePicker
+  showDateRangePicker = true
 }: AnalyticsHeaderProps) {
   const { range } = useDateRange();
 

@@ -1,9 +1,7 @@
 import { useMemo } from "react";
 import { format, parseISO, subDays } from "date-fns";
 
-import {
-    getHeatmapRange
-} from "@/features/analytics/utils/getHeatmapRange";
+import { getHeatmapRange } from "@/features/analytics/utils/getHeatMapRange";
 import { getSnapshotRanges } from "@/features/dateRangeFilter/utils/getSnapshotRanges";
 
 import { useDogDailyActivity, useDogSportStats, useDogWeeklyTrends, useWeeklySummary } from "../../../model";

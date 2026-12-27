@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { addDays, format, parseISO } from "date-fns";
 
 import type { DogDailyActivity } from "@/entities/activity-stats/model/analytics.types";
-import { getHeatmapRange } from "@/features/analytics/utils/getHeatmapRange";
+import { getHeatmapRange } from "@/features/analytics/utils/getHeatMapRange";
 
 interface Props {
     activities: DogDailyActivity[];

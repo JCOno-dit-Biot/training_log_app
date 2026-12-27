@@ -48,7 +48,7 @@ function DogAnalyticsPageInner() {
                 showDateRangePicker={activeTab !== "snapshot"}
             />
 
-            <Tabs defaultValue="snapshot" className="w-full">
+            <Tabs defaultValue="snapshot" className="w-full" onValueChange={setActiveTab}>
                 <TabsList>
                     <TabsTrigger className={`${activeSecondary}`} value="snapshot">Snapshot</TabsTrigger>
                     <TabsTrigger className={`${activeSecondary}`} value="training-load">Training Load</TabsTrigger>
