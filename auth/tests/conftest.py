@@ -41,10 +41,11 @@ def mock_kennel_repo():
     return MagicMock(spec=KennelRepository)
 
 @pytest.fixture
-def user_service(mock_user_repo, mock_kennel_repo):
+def user_service(mock_user_repo, mock_kennel_repo, mock_rate_limiter):
     return UserService(
         user_repository=mock_user_repo,
-        kennel_repository=mock_kennel_repo
+        kennel_repository=mock_kennel_repo,
+        rate_limiter=mock_rate_limiter
     )
 
 @pytest.fixture
@@ -52,6 +53,7 @@ def mock_rate_limiter():
     limiter = MagicMock(spec=RateLimiter)
     # ensure regular tests are passing, limiter returns True
     limiter.check.return_value = (True, 60)
+    limiter.is_blocked.return_value = (False, 300)
     return limiter
 
 @pytest.fixture
