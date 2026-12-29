@@ -6,7 +6,10 @@ COPY frontend/package*.json frontend/.npmrc ./
 RUN npm ci
 COPY frontend/. .
 # For Vite/React this creates "dist/"
-RUN npm run build
+ARG VITE_S3_IMAGE_ORIGIN
+ENV VITE_S3_IMAGE_ORIGIN=${VITE_S3_IMAGE_ORIGIN}
+
+RUN test -n "$VITE_S3_IMAGE_ORIGIN" && npm run build
 
 # ---- Serve with Nginx ----
 FROM nginx:1.30.7-alpine

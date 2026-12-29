@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Outlet, Route, Routes } from 'react-router-dom';
 
 import Layout from '@shared/ui/layout';
 import ActivityFeed from '@pages/ActivityFeed';
@@ -7,6 +7,7 @@ import MyKennelPage from '@pages/MyKennelPage';
 // import RegisterPage from './pages/RegisterPage' the registration is disabled for now
 import { RequireAuth } from '@/app/auth/require-auth';
 import AnalyticsPage from '@/pages/AnalyticsPage';
+import DogAnalyticsPage from '@/pages/DogAnalyticsPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import WeightsPage from '@/pages/WeightPage';
 
@@ -48,14 +49,23 @@ export default function App() {
               />
               <Route path="/weight" element={<Layout><WeightsPage />
               </Layout>} />
-              <Route path="analytics" element={<Layout><AnalyticsPage />
-              </Layout>} />
+              <Route
+                path="analytics"
+                element={
+                  <Layout>
+                    <Outlet />
+                  </Layout>
+                }
+              >
+                <Route index element={<AnalyticsPage />} />
+                <Route path="dogs/:dogId" element={<DogAnalyticsPage />} />
+              </Route>
               <Route path="/settings" element={<Layout><SettingsPage />
               </Layout>} />
             </Route>
           </Routes>
         </AuthProvider>
       </ReactQueryProvider>
-    </div>
+    </div >
   );
 }

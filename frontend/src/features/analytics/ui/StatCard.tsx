@@ -5,6 +5,9 @@ import type { MetricTrend } from '@/features/analytics/utils/computeMetricTrend'
 import { cn } from '@/shared/lib/utils';
 import { Spinner } from '@/shared/ui/spinner';
 
+
+type TrendIntent = 'positive-up' | 'neutral';
+
 function formatPct(p: number) {
     const sign = p > 0 ? '+' : '';
     return `${sign}${Math.round(p * 100)}%`;
@@ -20,11 +23,13 @@ export function InlineTrend({
     label,          // "vs last year" / "vs prev period"
     loading,
     className,
+    intent = 'neutral',
 }: {
     trend?: MetricTrend;
     label?: string;
     loading?: boolean;
     className?: string;
+    intent?: TrendIntent;
 }) {
     if (loading) return null;
     if (!trend || trend.direction === 'none' || trend.pct == null) return null;
@@ -41,9 +46,9 @@ export function InlineTrend({
         <span
             className={cn(
                 'inline-flex items-center gap-1 text-sm font-medium',
-                isUp && 'text-green-600',
-                isDown && 'text-red-600',
-                !isUp && !isDown && 'text-muted-foreground',
+                intent === 'neutral' && 'text-muted-foreground',
+                intent === 'positive-up' && isUp && 'text-primary',
+                intent === 'positive-up' && isDown && 'text-red-600',
                 className
             )}
             title={label ? `${formatPct(trend.pct)} ${label}` : formatPct(trend.pct)}
@@ -54,13 +59,51 @@ export function InlineTrend({
     );
 }
 
+export function InlineDelta({
+    value,
+    label,
+    digits = 1,
+    positiveIsGood = false,
+}: {
+    value?: number | null;
+    label?: string;
+    digits?: number;
+    positiveIsGood?: boolean;
+}) {
+    if (value == null || Math.abs(value) < 0.05) return null;
+
+    const isUp = value > 0;
+    const Icon = isUp ? ArrowUp : ArrowDown;
+
+    return (
+        <span
+            className={cn(
+                'inline-flex items-center gap-1 text-sm font-medium',
+                !positiveIsGood && 'text-muted-foreground',
+                positiveIsGood && isUp && 'text-green-600',
+                positiveIsGood && !isUp && 'text-red-600'
+            )}
+            title={
+                label
+                    ? `${formatSigned(value, digits)} ${label}`
+                    : formatSigned(value, digits)
+            }
+        >
+            <Icon className="h-4 w-4" />
+            {formatSigned(value, digits)}
+        </span>
+    );
+}
+
 export function StatCard({
     title,
     value,
     subtitle,
     right,
     loading,
-    compact
+    compact,
+    layout = "inline",
+    surface = "card"
 }: {
     title: string;
     value: React.ReactNode;
@@ -68,47 +111,73 @@ export function StatCard({
     right?: React.ReactNode; // e.g. delta pill
     loading?: boolean;
     compact?: boolean;
+    layout?: "inline" | "stacked";
+    surface?: "card" | "plain"
 }) {
-    const displayValue = React.useMemo(() => {
-        if (loading) {
-            return (
-                <span className="inline-flex items-center gap-2 text-muted-foreground">
-                    <Spinner size={16} />
-                </span>
-            );
-        }
-        return value
-    }, [loading, value]);
+    const stacked = layout === "stacked";
+
     return (
         <div
             className={cn(
-                'rounded-md border border-neutral-500',
-                compact ? 'p-3' : 'p-4'
+                "h-full",
+                surface === "card"
+                    ? cn(
+                        "bg-card rounded-xl border border-neutral-500/15",
+                        compact ? "p-3" : "p-4"
+                    )
+                    : "bg-transparent"
             )}
         >
-            <div className="flex items-start justify-between gap-3">
+            <div
+                className={cn(
+                    "flex gap-3",
+                    stacked
+                        ? "flex-col"
+                        : "items-start justify-between"
+                )}
+            >
                 <div className="min-w-0">
-                    <div className={cn('text-muted-foreground', compact ? 'text-xs' : 'text-sm')}>
+
+                    <div className={cn(
+                        "text-muted-foreground font-medium",
+                        compact ? "text-xs" : "text-sm"
+                    )}>
                         {title}
                     </div>
 
-                    <div
-                        className={cn(
-                            'font-semibold leading-none',
-                            compact ? 'mt-1 text-xl' : 'mt-2 text-2xl'
-                        )}
-                    >
-                        {displayValue}
+                    <div className={cn(
+                        "font-semibold text-primary leading-tight tabular-nums mt-1.5",
+                        compact ? "text-xl" : "text-2xl"
+                    )}>
+                        {loading ? (
+                            <Spinner size={16} />
+                        ) : value}
                     </div>
 
-                    {subtitle ? (
-                        <div className={cn('text-muted-foreground', compact ? 'mt-1 text-xs' : 'mt-2 text-sm')}>
+                    {!stacked && subtitle && (
+                        <div className="mt-2 text-sm text-muted-foreground">
                             {subtitle}
                         </div>
-                    ) : null}
+                    )}
                 </div>
 
-                {right ? <div className="shrink-0">{right}</div> : null}
+                {stacked ? (
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-h-5">
+                        {!loading && right}
+
+                        {!loading && subtitle && (
+                            <span className="text-xs text-muted-foreground">
+                                {subtitle}
+                            </span>
+                        )}
+                    </div>
+                ) : (
+                    !loading && right && (
+                        <div className="shrink-0">
+                            {right}
+                        </div>
+                    )
+                )}
             </div>
         </div>
     );

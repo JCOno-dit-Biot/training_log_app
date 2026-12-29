@@ -351,7 +351,8 @@ def test_parse_summary_from_rows():
         'session_count': 3,
         'rating_sum': 24,
         'min_date': datetime(2025,1,1,12),
-        'max_date': datetime(2025,1,1,18)
+        'max_date': datetime(2025,1,1,18),
+        'rated_session_count':3
     },
     {
         'dog_id': 2,
@@ -361,7 +362,8 @@ def test_parse_summary_from_rows():
         'session_count': 2,
         'rating_sum': 16,
         'min_date': datetime(2025,1,1,12),
-        'max_date': datetime(2025,2,15,8)
+        'max_date': datetime(2025,2,15,8),
+        'rated_session_count':2
     }
     ]
     delta_days = (date.today() - date(2025,2,15)).days

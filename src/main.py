@@ -23,6 +23,7 @@ async def lifespan(app: FastAPI):
     db_conn.close()
 
 app = FastAPI(
+    dependencies=[Depends(verify_jwt)],
     docs_url="/docs" if is_dev else None,
     redoc_url="/redoc" if is_dev else None,
     openapi_url="/openapi.json" if is_dev else None,
@@ -46,11 +47,11 @@ app.add_middleware(
 )
 
 
-app.include_router(dog_router, tags=["Dogs"], dependencies=[Depends(verify_jwt)])
-app.include_router(runner_router, tags=["Runners"], dependencies=[Depends(verify_jwt)])
-app.include_router(activity_router, tags=["Activities"], dependencies=[Depends(verify_jwt)])
+app.include_router(dog_router, tags=["Dogs"])
+app.include_router(runner_router, tags=["Runners"])
+app.include_router(activity_router, tags=["Activities"])
 app.include_router(sport_router, tags=["Sport"])
-app.include_router(weight_router, tags=["Weights"], dependencies=[Depends(verify_jwt)])
-app.include_router(location_router, tags=["Locations"], dependencies=[Depends(verify_jwt)])
-app.include_router(comment_router, tags = ["Comments"], dependencies=[Depends(verify_jwt)])
-app.include_router(analytics_router, tags = ["Analytics"], prefix="/analytics", dependencies=[Depends(verify_jwt)])
+app.include_router(weight_router, tags=["Weights"])
+app.include_router(location_router, tags=["Locations"])
+app.include_router(comment_router, tags = ["Comments"])
+app.include_router(analytics_router, tags = ["Analytics"], prefix="/analytics")

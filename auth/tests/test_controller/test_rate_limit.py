@@ -1,4 +1,5 @@
 from redis.exceptions import ConnectionError
+from auth.utils import get_account_key
 
 def test_login_rate_limit_exceeded(
     client,
@@ -119,3 +120,79 @@ def test_endpoint_rate_limit(
         limit=limit,
         window_seconds=window,
     )
+
+### password fail attempt test
+
+
+def test_password_fail_rate_limit(
+    client,
+    mock_rate_limiter,
+    mock_user_service
+):
+    mock_user_service
+
+    response = client.post(
+        '/token',
+        data={
+            "username": "test@example.com",
+            "password": "wrong-password",
+        }
+    )
+
+    assert response.status_code == 429
+
+    mock_rate_limiter.is_blocked.assert_called_once_with(
+        get_account_key("test@example.com"),
+        limit=5,
+    )
+
+    mock_user_service.get_access_token.assert_not_called()
+    mock_user_service.get_refresh_token.assert_not_called()
+    mock_user_service.register_token_in_session.assert_not_called()
+
+@pytest.mark.parametrize(
+    "endpoint,data",
+    [
+        (
+            "/token",
+            {
+                "username": "test@example.com",
+                "password": "test-password",
+            },
+        ),
+        (
+            "/reset-password",
+            {
+                "email": "test@example.com",
+                "old_password": "old-password",
+                "new_password": "new-password",
+            },
+        ),
+    ],
+)
+def test_password_fail_rate_limit(
+    client,
+    endpoint,
+    data,
+    mock_rate_limiter,
+    mock_user_service
+):
+    mock_rate_limiter.is_blocked.return_value = (True, 60)
+
+    response = client.post(
+        endpoint,
+        data=data
+    )
+
+    assert response.status_code == 429
+    assert response.headers["Retry-After"] == "60"
+
+    mock_rate_limiter.is_blocked.assert_called_once_with(
+        get_account_key("test@example.com"),
+        limit=5,
+    )
+
+    mock_user_service.get_access_token.assert_not_called()
+    mock_user_service.get_refresh_token.assert_not_called()
+    mock_user_service.register_token_in_session.assert_not_called()
+    mock_user_service.reset_password.assert_not_called()

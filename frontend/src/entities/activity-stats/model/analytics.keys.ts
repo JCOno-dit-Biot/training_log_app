@@ -1,5 +1,6 @@
 import type { DateRangeParams } from '@/shared/types/DateRangeParams';
 
+
 export const analyticsKeys = {
     all: ['analytics'] as const,
 
@@ -14,4 +15,17 @@ export const analyticsKeys = {
 
     sportDistribution: (range: DateRangeParams) =>
         [...analyticsKeys.all, 'sportDistribution', range.startDate, range.endDate] as const,
+
+    dogs: {
+        all: ['analytics', 'dogs'] as const,
+
+        sportStats: (dogId: number, range: DateRangeParams) =>
+            ['analytics', 'dogs', dogId, 'sportStats', range.startDate, range.endDate] as const,
+
+        weeklyTrends: (dogId: number, range: DateRangeParams) =>
+            ['analytics', 'dogs', dogId, 'weeklyTrends', range.startDate, range.endDate] as const,
+
+        dogDailyActivity: (dogId: number, range: DateRangeParams) =>
+            ["analytics", "dog", dogId, "daily-activity", range.startDate, range.endDate] as const,
+    },
 };

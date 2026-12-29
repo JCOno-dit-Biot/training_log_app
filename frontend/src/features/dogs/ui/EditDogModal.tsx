@@ -7,8 +7,15 @@ import { BaseModal } from "@/shared/ui/base-modal";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { safeImageUrl } from "@/shared/util/safeImageUrl";
 
 import { useUpdateDog, useUploadDogPicture } from "../model/useDogs";
+
+const ALLOWED_IMAGE_TYPES = new Set([
+    "image/png",
+    "image/jpeg",
+    "image/webp",
+]);
 
 function safeBorderColor(color?: string | null) {
     if (!color) return "#9ca3af";
@@ -33,7 +40,7 @@ export default function EditDogModal({ dog, open, onOpenChange }: EditDogModalPr
     const [color, setColor] = useState(dog.color ?? "");
 
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
-    const [previewUrl, setPreviewUrl] = useState<string | null>(dog.image_url ?? null);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(safeImageUrl(dog.image_url));
 
     useEffect(() => {
         if (!open) return;
@@ -43,7 +50,7 @@ export default function EditDogModal({ dog, open, onOpenChange }: EditDogModalPr
         setDob(dog.date_of_birth ?? "");
         setColor(dog.color ?? "");
         setSelectedFile(null);
-        setPreviewUrl(dog.image_url ?? null);
+        setPreviewUrl(safeImageUrl(dog.image_url));
     }, [dog, open]);
 
     useEffect(() => {
@@ -69,13 +76,9 @@ export default function EditDogModal({ dog, open, onOpenChange }: EditDogModalPr
         const file = e.target.files?.[0] ?? null;
         if (!file) return;
 
-        if (!file.type.startsWith("image/")) {
-            toast.error("Please select an image file.");
+        if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+            toast.error("Please select a JPG, PNG or WebP image.");
             return;
-        }
-
-        if (previewUrl?.startsWith("blob:")) {
-            URL.revokeObjectURL(previewUrl);
         }
 
         const objectUrl = URL.createObjectURL(file);

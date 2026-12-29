@@ -11,21 +11,20 @@ import { parseYMD, toYMD } from '@/shared/util/dates';
 
 import { type DateRange, type PresetKey } from '../model/DateRangeContext';
 import { getPresetRange } from '../model/DateRangeContext';
+import { PRESETS } from '../model/DateRangeContext';
 import { useDateRange } from '../model/useDateRange';
 
-const PRESETS: Array<{ key: PresetKey; label: string }> = [
-    { key: 'last4w', label: 'Last 4 weeks' },
-    { key: 'last12w', label: 'Last 12 weeks' },
-    { key: 'ytd', label: 'YTD' },
-    { key: 'last365', label: 'Last 365 days' },
-];
 
-function labelForRange(preset: PresetKey, range: DateRange) {
-    const presetLabel = PRESETS.find((p) => p.key === preset)?.label;
-    if (presetLabel) return presetLabel;
+function labelForRange(preset: PresetKey | "custom", range: DateRange) {
+    if (preset !== "custom") {
+        const presetLabel = PRESETS.find((p) => p.key === preset)?.label;
+        if (presetLabel) return presetLabel;
+    }
+
     const start = parseYMD(range.startDate);
     const end = parseYMD(range.endDate);
-    return `${format(start, 'MMM d')} – ${format(end, 'MMM d')}`;
+
+    return `${format(start, "MMM d")} – ${format(end, "MMM d")}`;
 }
 
 export function DateRangeControl() {

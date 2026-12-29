@@ -14,10 +14,11 @@ def test_dog_analytics_summary(analytics_repo):
     filters = Filter(start_date='2025-04-01', end_date='2025-04-05')
 
     summary = analytics_repo.get_analytic_summary_per_dog(filters, 2)
+
     assert len(summary.per_dog) == 2
     assert [dog.name in ('Milou', 'Fido') for dog in summary.per_dog]
     assert summary.total_distance_km == pytest.approx(51.4, rel=1e-3)
-    assert summary.avg_rating == pytest.approx(7.714, rel=1e-3)
+    assert summary.avg_rating == pytest.approx(7.375, rel=1e-3)
     assert summary.per_dog[0].avg_frequency_per_week  == pytest.approx(4)
     assert summary.per_dog[1].total_duration_hours == pytest.approx(1.328, rel=1e-3)
     
@@ -62,7 +63,7 @@ def test_sport_count_no_range(analytics_repo):
 
 def test_analytics_summary_returns_none(analytics_repo):
     summary_empty = analytics_repo.get_analytic_summary_per_dog(Filter(end_date="2023-12-01"),2)
-    assert summary_empty == AnalyticSummary(total_distance_km=0.0, total_duration_hours=0.0, avg_frequency_per_week=0.0, avg_rating=0.0, time_since_last_training=None, per_dog=[])
+    assert summary_empty == AnalyticSummary(total_distance_km=0.0, total_duration_hours=0.0, avg_frequency_per_week=0.0, avg_rating=None, session_count=0, rated_session_count=0, time_since_last_training=None, per_dog=[])
 
 def test_dog_running_per_day(analytics_repo):
     dog_days = analytics_repo.get_dog_running_per_day(

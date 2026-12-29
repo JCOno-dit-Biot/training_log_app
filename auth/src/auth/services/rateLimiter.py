@@ -42,3 +42,31 @@ class RateLimiter:
         )
 
         return count <= limit, max(1, ttl)
+
+    def is_blocked(
+        self,
+        key: str,
+        limit: int,
+    ) -> tuple[bool, int]:
+        # Read counter without incrementing
+        with self.client.pipeline(transaction=True) as pipe:
+            pipe.get(key)
+            pipe.ttl(key)
+            count, ttl = pipe.execute()
+
+        return int(count or 0) >= limit, max(1, ttl)
+
+    def record_failure(
+        self,
+        key: str,
+        window_seconds: int,
+    ) -> None:
+        # Atomically increment and set expiration
+        self._script(
+            keys=[key],
+            args=[window_seconds],
+        )
+
+    def reset(self, key: str) -> None:
+        # Delete counter
+        self.client.delete(key)

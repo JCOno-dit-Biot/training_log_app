@@ -3,7 +3,7 @@ from fastapi.requests import Request
 from fastapi_utils.cbv import cbv
 from typing import List
 from src.repositories.analytics_repository import analytics_repository
-from src.models.analytics import WeeklyStats, WeeklyDogDistance, DogCalendarDay, AnalyticSummary, LocationHeatPoint, SportCount
+from src.models.analytics import WeeklyStats, WeeklyDogDistance, WeeklyDogTrend, DogCalendarDay, DogDailyActivity, AnalyticSummary, LocationHeatPoint, SportCount, SportStats
 from src.models import Filter
 from src.deps import get_analytics_repo
 from src.utils.calculation_helpers import get_month_range
@@ -59,7 +59,45 @@ class AnalyticsController:
     ):
         kennel_id = request.state.kennel_id
         return self.repo.get_sport_counts(filters, kennel_id)
+
+    @router.get(
+        "/dogs/{dog_id}/daily-activity",
+        response_model=list[DogDailyActivity],
+    )
+    def get_dog_daily_activity(
+        self,
+        dog_id: int,
+        request: Request,
+        filters: Filter = Depends(),
+    ):
+        kennel_id = request.state.kennel_id
+
+        return self.repo.get_dog_daily_activity(
+            filters=filters,
+            kennel_id=kennel_id,
+            dog_id=dog_id,
+        )
+
+    @router.get("/activities/dogs/{dog_id}/sport-stats", response_model=list[SportStats])
+    def sport_stats(
+        self,
+        request: Request,  
+        dog_id: int,     
+        filters: Filter = Depends()
+    ):
+        kennel_id = request.state.kennel_id
+        return self.repo.get_sport_stats(filters, kennel_id, dog_id)
     
+    @router.get("/activities/dogs/{dog_id}/weekly-trends", response_model=list[WeeklyDogTrend])
+    def weekly_trends(
+        self,
+        request: Request,  
+        dog_id: int,     
+        filters: Filter = Depends()
+    ):
+        kennel_id = request.state.kennel_id
+        return self.repo.get_weekly_trend_by_sport(filters, kennel_id, dog_id)
+
     @router.get("/activities/weekly-distance", response_model=list[WeeklyDogDistance])
     def get_weekly_distance(
         self,

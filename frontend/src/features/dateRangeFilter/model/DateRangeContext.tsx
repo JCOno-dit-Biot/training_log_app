@@ -7,7 +7,15 @@ export type DateRange = {
   endDate: string;   // yyyy-mm-dd
 };
 
-export type PresetKey = 'last4w' | 'last12w' | 'ytd' | 'last365' | 'custom';
+export type PresetKey = 'last7d' | 'last4w' | 'last12w' | 'ytd' | 'last365' | 'custom';
+
+export const PRESETS: Array<{ key: PresetKey; label: string }> = [
+  { key: 'last7d', label: 'Last 7 days' },
+  { key: 'last4w', label: 'Last 4 weeks' },
+  { key: 'last12w', label: 'Last 12 weeks' },
+  { key: 'ytd', label: 'YTD' },
+  { key: 'last365', label: 'Last 365 days' },
+];
 
 export type DateRangeContextValue = {
   range: DateRange;
@@ -56,6 +64,9 @@ export function getPresetRange(preset: PresetKey, now = new Date()): DateRange {
 
   if (preset === 'ytd') {
     return { startDate: toYMD(startOfYear(now)), endDate };
+  }
+  if (preset === 'last7d') {
+    return { startDate: toYMD(addDays(now, -7)), endDate };
   }
   if (preset === 'last4w') {
     return { startDate: toYMD(addDays(now, -28)), endDate };

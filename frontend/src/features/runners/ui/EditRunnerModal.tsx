@@ -7,6 +7,7 @@ import { BaseModal } from "@/shared/ui/base-modal";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { safeImageUrl } from "@/shared/util/safeImageUrl";
 
 import { useUpdateRunner, useUploadRunnerPicture } from "../model/useRunners";
 
@@ -15,6 +16,12 @@ interface EditRunnerModalProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }
+
+const ALLOWED_IMAGE_TYPES = new Set([
+    "image/png",
+    "image/jpeg",
+    "image/webp",
+]);
 
 export default function EditRunnerModal({ runner, open, onOpenChange }: EditRunnerModalProps) {
     const { mutateAsync: updateRunner } = useUpdateRunner({ revalidate: true });
@@ -25,14 +32,13 @@ export default function EditRunnerModal({ runner, open, onOpenChange }: EditRunn
     const [name, setName] = useState(runner.name ?? "");
 
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
-    const [previewUrl, setPreviewUrl] = useState<string | null>(runner.image_url ?? null);
-
+    const [previewUrl, setPreviewUrl] = useState<string | null>(safeImageUrl(runner.image_url));
     useEffect(() => {
         if (!open) return;
 
         setName(runner.name ?? "");
         setSelectedFile(null);
-        setPreviewUrl(runner.image_url ?? null);
+        setPreviewUrl(safeImageUrl(runner.image_url));
     }, [runner, open]);
 
     useEffect(() => {
@@ -55,13 +61,9 @@ export default function EditRunnerModal({ runner, open, onOpenChange }: EditRunn
         const file = e.target.files?.[0] ?? null;
         if (!file) return;
 
-        if (!file.type.startsWith("image/")) {
-            toast.error("Please select an image file.");
+        if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+            toast.error("Please select a JPG, PNG or WebP image.");
             return;
-        }
-
-        if (previewUrl?.startsWith("blob:")) {
-            URL.revokeObjectURL(previewUrl);
         }
 
         const objectUrl = URL.createObjectURL(file);
